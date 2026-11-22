@@ -1,1 +1,415 @@
-//
+const FONT_SCALES = {
+    normal: { className: 'font-scale-normal', label: 'Standard' },
+    large: { className: 'font-scale-large', label: 'Groß' },
+    xlarge: { className: 'font-scale-xlarge', label: 'Sehr groß' },
+};
+
+const PASSPHRASES = [
+    'ApfelkuchenMitSahne',
+    'KaffeetasseUndGartenbank',
+    'SonntagsSpaziergangImWald',
+    'KaminfeuerUndWollsocken',
+];
+
+let passIdx = 0;
+let activeScrollAnimId = null;
+let toastTimeout = null;
+
+// Prevent CSS :hover/:focus hint bubbles from lingering over newly opened modals or dropdowns.
+function suppressTooltipsBriefly() {
+    if (document.activeElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+    }
+    document.body.classList.add('hide-tooltips');
+    window.setTimeout(() => document.body.classList.remove('hide-tooltips'), 400);
+}
+
+function applyFontScale(scale, showNotification = false) {
+    const config = FONT_SCALES[scale] ?? FONT_SCALES.normal;
+    const html = document.documentElement;
+    Object.values(FONT_SCALES).forEach((item) => html.classList.remove(item.className));
+    html.classList.add(config.className);
+    // Stored client-side so guests and members get instant scaling without user-table columns.
+    localStorage.setItem('stuebchen_font_scale', scale);
+
+    const headerLabel = document.getElementById('current-font-label');
+    if (headerLabel && scale !== 'normal') {
+        headerLabel.textContent = `Schrift: ${config.label}`;
+    } else if (headerLabel) {
+        headerLabel.textContent = 'Schriftgröße';
+    }
+
+    ['normal', 'large', 'xlarge'].forEach((choice) => {
+        const btn = document.getElementById(`btn-font-${choice}`);
+        if (!btn) {
+            return;
+        }
+        const badge = btn.querySelector('.font-badge');
+        const active = choice === scale;
+        btn.className = active
+            ? 'btn-3d btn-3d-amber w-full text-left p-5 rounded-2xl flex items-center justify-between'
+            : 'btn-3d btn-3d-light w-full text-left p-5 rounded-2xl flex items-center justify-between';
+        if (badge) {
+            badge.textContent = active ? 'Aktiv' : 'Auswählen';
+        }
+    });
+
+    if (showNotification) {
+        closeAllModals();
+        showToast('info', 'Schriftgröße angepasst', `Die Textgröße steht jetzt auf „${config.label}".`);
+    }
+}
+
+// Custom eased scroll (550-900 ms) gives older readers gentler orientation than native smooth
+// scrolling while honoring OS reduced-motion preferences.
+function smoothScrollTo(targetY, options = {}) {
+    const { durationMs = null, onComplete = null } = options;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const clampedTarget = Math.min(Math.max(0, targetY), maxScroll);
+    const startY = window.scrollY;
+    const distance = clampedTarget - startY;
+
+    if (activeScrollAnimId !== null) {
+        window.cancelAnimationFrame(activeScrollAnimId);
+        activeScrollAnimId = null;
+    }
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || Math.abs(distance) < 2) {
+        window.scrollTo(0, clampedTarget);
+        if (typeof onComplete === 'function') {
+            onComplete();
+        }
+        return;
+    }
+
+    const duration = durationMs ?? Math.round(Math.min(900, Math.max(550, 480 + Math.abs(distance) * 0.25)));
+    const startTime = performance.now();
+
+    function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+        if (progress < 1) {
+            activeScrollAnimId = window.requestAnimationFrame(step);
+        } else {
+            activeScrollAnimId = null;
+            window.scrollTo(0, clampedTarget);
+            if (typeof onComplete === 'function') {
+                onComplete();
+            }
+        }
+    }
+
+    activeScrollAnimId = window.requestAnimationFrame(step);
+}
+
+function smoothScrollToElement(el, options = {}) {
+    if (!el) {
+        return;
+    }
+    const { block = 'center', focus = false, durationMs = null } = options;
+    const rect = el.getBoundingClientRect();
+    const targetY = block === 'start'
+        ? window.scrollY + rect.top - 24
+        : window.scrollY + rect.top - (window.innerHeight - rect.height) / 2;
+
+    smoothScrollTo(targetY, {
+        durationMs,
+        onComplete: () => {
+            if (focus && typeof el.focus === 'function') {
+                // Deferring focus without scroll prevents the browser from snapping away mid-animation.
+                el.focus({ preventScroll: true });
+            }
+        },
+    });
+}
+
+function openModal(id) {
+    suppressTooltipsBriefly();
+    const modal = document.getElementById(id);
+    if (!modal) {
+        return;
+    }
+    modal.classList.add('is-open');
+    modal.scrollTop = 0;
+    document.body.classList.add('modal-open');
+}
+
+function closeAllModals() {
+    suppressTooltipsBriefly();
+    document.querySelectorAll('.modal-backdrop.is-open').forEach((modal) => {
+        modal.classList.remove('is-open');
+    });
+    document.body.classList.remove('modal-open');
+}
+
+function switchAuthTab(mode) {
+    const regForm = document.getElementById('form-register');
+    const logForm = document.getElementById('form-login');
+    const regTab = document.getElementById('tab-auth-register');
+    const logTab = document.getElementById('tab-auth-login');
+    const sheet = document.getElementById('auth-tab-sheet');
+    if (!regForm || !logForm || !regTab || !logTab || !sheet) {
+        return;
+    }
+
+    if (mode === 'register') {
+        logForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        regTab.className = 'auth-tab-btn is-active-sage text-center';
+        regTab.setAttribute('aria-selected', 'true');
+        logTab.className = 'auth-tab-btn is-inactive text-center';
+        logTab.setAttribute('aria-selected', 'false');
+        sheet.style.borderColor = '#266344';
+    } else {
+        regForm.classList.add('hidden');
+        logForm.classList.remove('hidden');
+        logTab.className = 'auth-tab-btn is-active-amber text-center';
+        logTab.setAttribute('aria-selected', 'true');
+        regTab.className = 'auth-tab-btn is-inactive text-center';
+        regTab.setAttribute('aria-selected', 'false');
+        sheet.style.borderColor = '#B45309';
+    }
+}
+
+function showToast(type, title, message) {
+    const container = document.getElementById('toast-container');
+    const box = document.getElementById('toast-box');
+    const icon = document.getElementById('toast-icon');
+    const titleEl = document.getElementById('toast-title');
+    const msgEl = document.getElementById('toast-message');
+    const bar = document.getElementById('toast-bar');
+    if (!container || !box || !icon || !titleEl || !msgEl || !bar) {
+        return;
+    }
+
+    container.classList.remove('hidden', 'opacity-0', 'translate-x-8');
+    box.classList.remove('border-sage', 'border-amberwarm', 'border-terracotta');
+    icon.classList.remove('bg-sage', 'bg-amberwarm', 'bg-terracotta');
+    titleEl.classList.remove('text-sagedark', 'text-amberdark', 'text-terracottadark');
+    bar.classList.remove('bg-sage', 'bg-amberwarm', 'bg-terracotta', 'toast-progress');
+
+    if (type === 'warning') {
+        box.classList.add('border-terracotta');
+        icon.classList.add('bg-terracotta');
+        titleEl.classList.add('text-terracottadark');
+        bar.classList.add('bg-terracotta');
+    } else if (type === 'info') {
+        box.classList.add('border-amberwarm');
+        icon.classList.add('bg-amberwarm');
+        titleEl.classList.add('text-amberdark');
+        bar.classList.add('bg-amberwarm');
+    } else {
+        box.classList.add('border-sage');
+        icon.classList.add('bg-sage');
+        titleEl.classList.add('text-sagedark');
+        bar.classList.add('bg-sage');
+    }
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+
+    // Force a reflow so re-applying .toast-progress restarts the CSS countdown animation.
+    void bar.offsetWidth;
+    bar.classList.add('toast-progress');
+
+    if (toastTimeout) {
+        window.clearTimeout(toastTimeout);
+    }
+    toastTimeout = window.setTimeout(() => hideToast(), 5500);
+}
+
+function hideToast() {
+    const container = document.getElementById('toast-container');
+    if (!container) {
+        return;
+    }
+    container.classList.add('opacity-0', 'translate-x-8');
+    window.setTimeout(() => container.classList.add('hidden'), 300);
+}
+
+function updateScrollTopButton() {
+    const wrapper = document.getElementById('scroll-top-wrapper');
+    const btn = document.getElementById('scroll-top-btn');
+    if (!wrapper || !btn) {
+        return;
+    }
+    const show = window.scrollY > 320;
+    wrapper.classList.toggle('opacity-100', show);
+    wrapper.classList.toggle('translate-y-0', show);
+    wrapper.classList.toggle('pointer-events-auto', show);
+    wrapper.classList.toggle('opacity-0', !show);
+    wrapper.classList.toggle('translate-y-3', !show);
+    wrapper.classList.toggle('pointer-events-none', !show);
+    btn.setAttribute('tabindex', show ? '0' : '-1');
+    btn.setAttribute('aria-hidden', show ? 'false' : 'true');
+}
+
+function closeAllSortDropdowns() {
+    document.querySelectorAll('.sort-dropdown').forEach((dd) => {
+        const btn = dd.querySelector('.sort-dropdown-btn');
+        const menu = dd.querySelector('.sort-dropdown-menu');
+        const chevron = dd.querySelector('.sort-chevron');
+        btn?.setAttribute('aria-expanded', 'false');
+        menu?.classList.add('hidden');
+        chevron?.classList.remove('rotate-180');
+    });
+}
+
+window.PlauderStuebchen = {
+    openModal,
+    closeAllModals,
+    applyFontScale,
+    switchAuthTab,
+    showToast,
+    hideToast,
+    scrollToTop() {
+        smoothScrollTo(0);
+    },
+    smoothScrollToElement,
+    toggleSortDropdown(btn) {
+        suppressTooltipsBriefly();
+        const dd = btn.closest('.sort-dropdown');
+        const menu = dd?.querySelector('.sort-dropdown-menu');
+        const chevron = dd?.querySelector('.sort-chevron');
+        if (!menu) {
+            return;
+        }
+        const isOpen = !menu.classList.contains('hidden');
+        closeAllSortDropdowns();
+        if (!isOpen) {
+            menu.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            chevron?.classList.add('rotate-180');
+        }
+    },
+    toggleReplyPreview() {
+        const box = document.getElementById('reply-preview-box');
+        const textarea = document.getElementById('reply-textarea');
+        const output = document.getElementById('reply-preview-text');
+        if (!box || !textarea || !output) {
+            return;
+        }
+        output.textContent = textarea.value;
+        box.classList.toggle('hidden');
+    },
+    suggestPassphrase(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) {
+            return;
+        }
+        passIdx = (passIdx + 1) % PASSPHRASES.length;
+        input.type = 'text';
+        input.value = PASSPHRASES[passIdx];
+    },
+    togglePasswordVisibility(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) {
+            return;
+        }
+        input.type = input.type === 'password' ? 'text' : 'password';
+    },
+    openEditModal(actionUrl, bodyText) {
+        const form = document.getElementById('edit-post-form');
+        const textarea = document.getElementById('edit-post-textarea');
+        if (!form || !textarea) {
+            return;
+        }
+        form.action = actionUrl;
+        textarea.value = bodyText;
+        openModal('edit-post-modal');
+    },
+    openDeleteModal(actionUrl, itemLabel) {
+        const form = document.getElementById('delete-confirm-form');
+        const label = document.getElementById('delete-confirm-label');
+        if (!form || !label) {
+            return;
+        }
+        form.action = actionUrl;
+        label.textContent = itemLabel;
+        openModal('delete-confirm-modal');
+    },
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const savedScale = localStorage.getItem('stuebchen_font_scale') || 'normal';
+    applyFontScale(savedScale, false);
+    updateScrollTopButton();
+
+    const toastEl = document.getElementById('toast-container');
+    if (toastEl && !toastEl.classList.contains('hidden')) {
+        toastTimeout = window.setTimeout(() => hideToast(), 5500);
+    }
+
+    document.querySelectorAll('a[data-smooth-scroll]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            const targetId = link.getAttribute('href')?.replace('#', '');
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (target) {
+                event.preventDefault();
+                smoothScrollToElement(target, { block: 'start', focus: true });
+            }
+        });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (event) => {
+            if (event.target === backdrop) {
+                closeAllModals();
+            }
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.sort-dropdown')) {
+            closeAllSortDropdowns();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAllModals();
+            closeAllSortDropdowns();
+            return;
+        }
+
+        const tag = document.activeElement?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea') {
+            return;
+        }
+
+        if (event.key === '?') {
+            event.preventDefault();
+            openModal('help-modal');
+        }
+
+        if (event.altKey && event.key.toLowerCase() === 'n') {
+            event.preventDefault();
+            const newTopicModal = document.getElementById('new-topic-modal');
+            openModal(newTopicModal ? 'new-topic-modal' : 'auth-modal');
+        }
+
+        if (event.altKey && event.key === '1') {
+            event.preventDefault();
+            const homeUrl = document.body.dataset.homeUrl;
+            if (homeUrl) {
+                window.location.href = homeUrl;
+            }
+        }
+
+        if (event.altKey && event.key.toLowerCase() === 'a') {
+            const box = document.getElementById('reply-textarea');
+            if (box) {
+                event.preventDefault();
+                smoothScrollToElement(box, { block: 'center', focus: true });
+            }
+        }
+    });
+});
+
+window.addEventListener('scroll', updateScrollTopButton, { passive: true });
