@@ -529,7 +529,6 @@
     }
 
     .input-well:focus {
-        background-color: var(--color-parchment);
         border-color: var(--color-amberwarm);
         box-shadow: inset 0 2px 4px rgba(24, 20, 17, 0.06), 0 0 0 4px rgba(180, 83, 9, 0.25);
     }

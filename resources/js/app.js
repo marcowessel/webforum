@@ -306,13 +306,28 @@ window.PlauderStuebchen = {
         passIdx = (passIdx + 1) % PASSPHRASES.length;
         input.type = 'text';
         input.value = PASSPHRASES[passIdx];
+
+        const toggleBtn = document.querySelector(`[data-password-toggle="${inputId}"]`);
+        if (toggleBtn) {
+            toggleBtn.textContent = '🙈 Verbergen';
+            toggleBtn.setAttribute('aria-pressed', 'true');
+            toggleBtn.setAttribute('aria-label', 'Passwort verbergen');
+        }
     },
-    togglePasswordVisibility(inputId) {
+    togglePasswordVisibility(inputId, button = null) {
         const input = document.getElementById(inputId);
         if (!input) {
             return;
         }
-        input.type = input.type === 'password' ? 'text' : 'password';
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+
+        const toggleBtn = button || document.querySelector(`[data-password-toggle="${inputId}"]`);
+        if (toggleBtn) {
+            toggleBtn.textContent = isHidden ? '🙈 Verbergen' : '👁️ Anzeigen';
+            toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+            toggleBtn.setAttribute('aria-label', isHidden ? 'Passwort verbergen' : 'Passwort anzeigen');
+        }
     },
     openEditModal(actionUrl, bodyText) {
         const form = document.getElementById('edit-post-form');

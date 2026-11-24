@@ -277,8 +277,9 @@
                     <div class="auth-tab-bar" role="tablist" aria-label="Wähle zwischen Neuanmeldung und Mitglieder-Login">
                         <button type="button" role="tab" aria-selected="true" aria-controls="form-register" id="tab-auth-register"
                             onclick="window.PlauderStuebchen.switchAuthTab('register')" class="auth-tab-btn is-active-sage text-center">
-                            <span class="text-lg sm:text-xl font-bold block">🌸 Neu hier? (Kostenlos beitreten)</span>
+                            <span class="text-lg sm:text-xl font-bold block">🌸 Neu hier?<br> (Kostenlos beitreten)</span>
                         </button>
+                        
                         <button type="button" role="tab" aria-selected="false" aria-controls="form-login" id="tab-auth-login"
                             onclick="window.PlauderStuebchen.switchAuthTab('login')" class="auth-tab-btn is-inactive text-center">
                             <span class="text-lg sm:text-xl font-bold block">🔑 Bereits Mitglied? (Anmelden)</span>
@@ -295,35 +296,36 @@
                                 <span>Keine Rätselbilder, keine Bestätigungs-E-Mails und keine Pflicht zum echten Nachnamen. Nach einem Klick bist du direkt dabei!</span>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div>
-                                    <label for="reg-name" class="font-bold text-ink block mb-1">1. Dein Rufname im Stübchen:</label>
-                                    <span class="text-xs text-inkmuted block mb-2">Vorname oder Spitzname genügt (z. B. „Gartenfreund Hans")</span>
-                                    <input type="text" id="reg-name" name="name" value="{{ old('name') }}" placeholder="z. B. Kräuterfee Martha" required
-                                        class="input-well w-full rounded-xl p-3.5 font-bold" />
-                                </div>
-
-                                <div>
-                                    <label for="reg-email" class="font-bold text-ink block mb-1">2. Deine E-Mail-Adresse:</label>
-                                    <span class="text-xs text-inkmuted block mb-2">Bleibt für andere unsichtbar (nur für dein Konto)</span>
-                                    <input type="email" id="reg-email" name="email" value="{{ old('email') }}" placeholder="martha@beispiel.test" required
-                                        class="input-well w-full rounded-xl p-3.5 font-bold" />
-                                </div>
+                            <div>
+                                <label for="reg-name" class="font-bold text-ink block mb-1">1. Dein Rufname im Stübchen:</label>
+                                <span class="text-xs text-inkmuted block mb-2">Vorname oder Spitzname genügt (z. B. „Gartenfreund Hans")</span>
+                                <input type="text" id="reg-name" name="name" value="{{ old('name') }}" placeholder="z. B. Kräuterfee Martha" required
+                                    class="input-well w-full rounded-xl p-3.5 font-bold" />
                             </div>
 
                             <div>
-                                <label for="reg-pass" class="font-bold text-ink block mb-1">3. Dein persönliches Geheimwort (Nur 1x eintippen):</label>
+                                <label for="reg-email" class="font-bold text-ink block mb-1">2. Deine E-Mail-Adresse:</label>
+                                <span class="text-xs text-inkmuted block mb-2">Bleibt für andere unsichtbar (nur für dein Konto)</span>
+                                <input type="email" id="reg-email" name="email" value="{{ old('email') }}" placeholder="martha@beispiel.test" required
+                                    class="input-well w-full rounded-xl p-3.5 font-bold" />
+                            </div>
+
+                            <div>
+                                <label for="reg-pass" class="font-bold text-ink block mb-1">3. Dein persönliches Passwort:</label>
                                 <span class="text-xs text-inkmuted block mb-2">Mindestens 8 Zeichen. Du kannst es sichtbar schalten, um Tippfehler sofort zu sehen:</span>
-                                <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
                                     <input type="password" id="reg-pass" name="password" placeholder="z. B. ApfelkuchenMitSahne" required
-                                        class="input-well flex-1 rounded-xl p-3.5 font-bold" />
-                                    <button type="button" onclick="window.PlauderStuebchen.togglePasswordVisibility('reg-pass')"
-                                        class="btn-3d btn-3d-light px-4 py-3 rounded-xl font-bold text-sm shrink-0">
-                                        👁️ Zeigen / Verbergen
+                                        class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
+                                    <button type="button" data-password-toggle="reg-pass" aria-pressed="false" aria-label="Passwort anzeigen"
+                                        onclick="window.PlauderStuebchen.togglePasswordVisibility('reg-pass', this)"
+                                        class="btn-3d btn-3d-light px-4 py-3 rounded-xl sm:rounded-r-xl sm:rounded-l-none sm:mb-[5px] sm:min-w-[9.5rem] text-center font-bold text-sm shrink-0">
+                                        👁️ Anzeigen
                                     </button>
+                                </div>
+                                <div class="mt-3">
                                     <button type="button" onclick="window.PlauderStuebchen.suggestPassphrase('reg-pass')"
-                                        class="btn-3d btn-3d-amber px-4 py-3 rounded-xl font-bold text-sm shrink-0">
-                                        🎲 Merksatz vorschlagen
+                                        class="btn-3d btn-3d-amber px-4 py-3 rounded-xl font-bold text-sm">
+                                        🎲 Passwort vorschlagen
                                     </button>
                                 </div>
                             </div>
@@ -345,34 +347,33 @@
                             method="POST" action="{{ route('login') }}" class="hidden flex flex-col gap-5">
                             @csrf
                             <div class="bg-amberlight border-2 border-amberwarm p-4 rounded-2xl text-sm text-ink">
-                                <strong class="text-amberdark block text-base">🔑 Für bekannte Gesichter mit vorhandenem Geheimwort</strong>
-                                <span>Trage hier einfach deine bekannte E-Mail-Adresse und dein Geheimwort ein.</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div>
-                                    <label for="login-email" class="font-bold text-ink block mb-1.5">1. Deine E-Mail-Adresse:</label>
-                                    <input type="email" id="login-email" name="email" value="{{ old('email') }}" required
-                                        class="input-well w-full rounded-xl p-3.5 font-bold" />
-                                </div>
-                                <div>
-                                    <label for="login-pass" class="font-bold text-ink block mb-1.5">2. Dein persönliches Geheimwort:</label>
-                                    <input type="password" id="login-pass" name="password" required
-                                        class="input-well w-full rounded-xl p-3.5 font-bold" />
-                                </div>
+                                <strong class="text-amberdark block text-base">🔑 Für bekannte Gesichter mit vorhandenem Konto</strong>
+                                <span>Trage hier einfach deine bekannte E-Mail-Adresse und dein Passwort ein.</span>
                             </div>
 
                             <div>
-                                <button type="button" onclick="window.PlauderStuebchen.togglePasswordVisibility('login-pass')"
-                                    class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
-                                    👁️ Geheimwort beim Tippen sichtbar machen
-                                </button>
+                                <label for="login-email" class="font-bold text-ink block mb-1.5">1. Deine E-Mail-Adresse:</label>
+                                <input type="email" id="login-email" name="email" value="{{ old('email') }}" required
+                                    class="input-well w-full rounded-xl p-3.5 font-bold" />
+                            </div>
+
+                            <div>
+                                <label for="login-pass" class="font-bold text-ink block mb-1.5">2. Dein persönliches Passwort:</label>
+                                <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
+                                    <input type="password" id="login-pass" name="password" required
+                                        class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
+                                    <button type="button" data-password-toggle="login-pass" aria-pressed="false" aria-label="Passwort anzeigen"
+                                        onclick="window.PlauderStuebchen.togglePasswordVisibility('login-pass', this)"
+                                        class="btn-3d btn-3d-light px-4 py-3 rounded-xl sm:rounded-r-xl sm:rounded-l-none sm:mb-[5px] sm:min-w-[9.5rem] text-center font-bold text-sm shrink-0">
+                                        👁️ Anzeigen
+                                    </button>
+                                </div>
                             </div>
 
                             <label class="flex items-center gap-3.5 box-recessed p-4 rounded-2xl cursor-pointer">
                                 <input type="checkbox" name="remember" value="1" checked class="w-6 h-6 accent-amberwarm shrink-0" />
                                 <span class="font-bold text-base text-ink">
-                                    Für meinen nächsten Besuch angemeldet bleiben <span class="font-normal text-inkmuted text-sm">(spart beim nächsten Mal das Eintippen des Geheimworts)</span>
+                                    Für meinen nächsten Besuch angemeldet bleiben <span class="font-normal text-inkmuted text-sm">(spart beim nächsten Mal das Eintippen des Passworts)</span>
                                 </span>
                             </label>
 
