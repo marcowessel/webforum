@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('/plausch', [TopicController::class, 'store'])->name('topics.store.global');
     Route::post('/tische/{category}/plausch', [TopicController::class, 'store'])->name('topics.store');
+    Route::patch('/plausch/{topic}', [TopicController::class, 'update'])->name('topics.update');
     Route::delete('/plausch/{topic}', [TopicController::class, 'destroy'])->name('topics.destroy');
     Route::post('/plausch/{topic}/wertschatzen', TopicVoteController::class)->name('topics.vote');
 

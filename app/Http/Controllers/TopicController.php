@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Forum\StoreTopicRequest;
+use App\Http\Requests\Forum\UpdateTopicRequest;
 use App\Models\Category;
 use App\Models\PostVote;
 use App\Models\Topic;
@@ -74,6 +75,21 @@ class TopicController extends Controller
         return redirect()
             ->route('topics.show', $topic)
             ->with('status', 'Deine neue Plauschrunde liegt jetzt auf dem Tisch!');
+    }
+
+    public function update(UpdateTopicRequest $request, Topic $topic): RedirectResponse
+    {
+        Gate::authorize('update', $topic);
+
+        // Keep the existing slug stable so bookmarks and shared thread links never break on title edits.
+        $topic->update([
+            'title' => $request->string('title')->trim()->toString(),
+            'body' => $request->string('body')->trim()->toString(),
+        ]);
+
+        return redirect()
+            ->route('topics.show', $topic)
+            ->with('status', 'Deine Plauschrunde wurde ausgebessert.');
     }
 
     public function destroy(Topic $topic): RedirectResponse

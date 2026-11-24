@@ -344,6 +344,18 @@ window.PlauderStuebchen = {
             toggleBtn.setAttribute('aria-label', isHidden ? 'Passwort verbergen' : 'Passwort anzeigen');
         }
     },
+    openEditTopicModal(actionUrl, titleText, bodyText) {
+        const form = document.getElementById('edit-topic-form');
+        const titleInput = document.getElementById('edit-topic-title');
+        const bodyInput = document.getElementById('edit-topic-body');
+        if (!form || !titleInput || !bodyInput) {
+            return;
+        }
+        form.action = actionUrl;
+        titleInput.value = titleText;
+        bodyInput.value = bodyText;
+        openModal('edit-topic-modal');
+    },
     openEditModal(actionUrl, bodyText) {
         const form = document.getElementById('edit-post-form');
         const textarea = document.getElementById('edit-post-textarea');

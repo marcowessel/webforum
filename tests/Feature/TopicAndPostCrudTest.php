@@ -76,3 +76,43 @@ it('forbids regular members from replying to an archived topic', function (): vo
 
     expect(Post::query()->count())->toBe(0);
 });
+
+it('allows an author to update their own topic title and body without breaking its slug', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create([
+        'user_id' => $user->id,
+        'title' => 'Alter Plauschtitel',
+        'slug' => 'alter-plauschtitel-abc123',
+        'body' => 'Ursprünglicher Eröffnungstext.',
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('topics.update', $topic), [
+            'title' => 'Ausgebesserter Plauschtitel',
+            'body' => 'Überarbeiteter Eröffnungstext für die Runde.',
+        ])
+        ->assertRedirect(route('topics.show', $topic));
+
+    expect($topic->fresh())
+        ->title->toBe('Ausgebesserter Plauschtitel')
+        ->body->toBe('Überarbeiteter Eröffnungstext für die Runde.')
+        ->slug->toBe('alter-plauschtitel-abc123');
+});
+
+it('forbids regular members from updating their own archived topic', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->locked()->create([
+        'user_id' => $user->id,
+        'title' => 'Archivtitel',
+        'body' => 'Archivtext lang genug.',
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('topics.update', $topic), [
+            'title' => 'Verbotene Änderung',
+            'body' => 'Darf im Erinnerungsalbum nicht geändert werden.',
+        ])
+        ->assertForbidden();
+
+    expect($topic->fresh()->title)->toBe('Archivtitel');
+});

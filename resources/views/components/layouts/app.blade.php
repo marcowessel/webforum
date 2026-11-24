@@ -524,7 +524,7 @@
             </div>
         </div>
 
-        @if ($errors->has('title') || $errors->has('category_id') || ($errors->has('body') && ! old('_method')))
+        @if (! old('_method') && ($errors->has('title') || $errors->has('category_id') || $errors->has('body')))
             <script>
                 document.addEventListener('DOMContentLoaded', () => {
                     window.PlauderStuebchen.openModal('new-topic-modal');

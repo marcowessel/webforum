@@ -67,10 +67,23 @@
 
                 <div class="text-ink space-y-4 px-1 whitespace-pre-line">{{ $topic->body }}</div>
 
-                <div id="opening-post-actions" class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                @php
+                    $hasTopicManageActions = auth()->check() && (auth()->user()->can('update', $topic) || auth()->user()->can('delete', $topic));
+                @endphp
+
+                <div id="opening-post-actions"
+                    class="pt-2 {{ $hasTopicManageActions ? 'flex flex-col items-stretch gap-5' : 'opening-actions-responsive' }}">
                     <x-vote-capsule :model="$topic" :route="route('topics.vote', $topic)" :user-vote="$topicUserVote" orientation="horizontal" />
 
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div class="{{ $hasTopicManageActions ? 'pt-4 border-t-2 border-recessed flex flex-wrap items-center gap-x-3 gap-y-4' : 'opening-actions-buttons' }}">
+                        @can('update', $topic)
+                            <button type="button"
+                                onclick="window.PlauderStuebchen.openEditTopicModal('{{ route('topics.update', $topic) }}', {{ \Illuminate\Support\Js::from($topic->title) }}, {{ \Illuminate\Support\Js::from($topic->body) }})"
+                                class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
+                                ✏️ Plauschrunde ausbessern
+                            </button>
+                        @endcan
+
                         @can('delete', $topic)
                             <button type="button"
                                 onclick="window.PlauderStuebchen.openDeleteModal('{{ route('topics.destroy', $topic) }}', 'diese gesamte Plauschrunde')"
@@ -80,7 +93,7 @@
                         @endcan
 
                         <a href="#schreibbereich" data-smooth-scroll
-                            class="btn-3d btn-3d-amber px-5 py-2.5 rounded-xl font-bold inline-flex items-center gap-2 text-sm no-underline">
+                            class="btn-3d btn-3d-amber px-5 py-2.5 rounded-xl font-bold inline-flex items-center gap-2 text-sm no-underline {{ $hasTopicManageActions ? 'sm:ml-auto' : '' }}">
                             <span>✍️ Eigene Wortmeldung dazuschreiben</span>
                         </a>
                     </div>
@@ -249,8 +262,56 @@
         </div>
     </section>
 
-    <!-- MODAL 5: GESCHRIEBENES AUSBESSERN -->
+    <!-- MODAL 5: PLAUSCHRUNDE & GESCHRIEBENES AUSBESSERN -->
     @auth
+        <div id="edit-topic-modal" role="dialog" aria-modal="true" aria-labelledby="edit-topic-modal-title" class="modal-backdrop">
+            <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-3xl w-full p-6 sm:p-8 flex flex-col gap-5">
+                <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">
+                    <h2 id="edit-topic-modal-title" class="text-2xl font-bold text-ink">
+                        ✏️ Plauschrunde ausbessern
+                    </h2>
+                    <button type="button" onclick="window.PlauderStuebchen.closeAllModals()" class="btn-3d btn-3d-light px-4 py-2 rounded-xl font-bold">
+                        ✕ Schließen
+                    </button>
+                </div>
+                <form id="edit-topic-form" method="POST" action="{{ route('topics.update', $topic) }}" class="flex flex-col gap-5">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="edit_target" value="topic" />
+
+                    <div>
+                        <label for="edit-topic-title" class="font-bold text-ink block mb-1.5">
+                            1. Überschrift deines Plauschs:
+                        </label>
+                        <input type="text" id="edit-topic-title" name="title"
+                            value="{{ old('edit_target') === 'topic' ? old('title', $topic->title) : $topic->title }}" required
+                            class="input-well w-full rounded-2xl p-4 font-bold" />
+                    </div>
+
+                    <div>
+                        <label for="edit-topic-body" class="font-bold text-ink block mb-1.5">
+                            2. Deine einleitenden Worte an die Runde:
+                        </label>
+                        <textarea id="edit-topic-body" name="body" rows="5" required
+                            class="input-well w-full rounded-2xl p-4 font-bold">{{ old('edit_target') === 'topic' ? old('body', $topic->body) : $topic->body }}</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-3">
+                        <button type="button" onclick="window.PlauderStuebchen.closeAllModals()" class="btn-3d btn-3d-light px-5 py-3 rounded-xl font-bold">Abbrechen</button>
+                        <button type="submit" class="btn-3d btn-3d-sage px-6 py-3 rounded-xl font-bold">💾 Änderung speichern</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (old('_method') === 'PATCH' && old('edit_target') === 'topic' && ($errors->has('title') || $errors->has('body')))
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    window.PlauderStuebchen.openModal('edit-topic-modal');
+                });
+            </script>
+        @endif
+
         <div id="edit-post-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title" class="modal-backdrop">
             <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-5">
                 <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">

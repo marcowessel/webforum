@@ -23,6 +23,25 @@ it('forbids a regular member from editing or deleting another members post', fun
     expect($post->fresh()->body)->toBe('Original');
 });
 
+it('forbids a regular member from editing another members topic', function (): void {
+    $author = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $topic = Topic::factory()->create([
+        'user_id' => $author->id,
+        'title' => 'Originaltitel',
+        'body' => 'Originaler Eröffnungstext.',
+    ]);
+
+    $this->actingAs($otherUser)
+        ->patch(route('topics.update', $topic), [
+            'title' => 'Fremdänderung',
+            'body' => 'Fremder Text lang genug.',
+        ])
+        ->assertForbidden();
+
+    expect($topic->fresh()->title)->toBe('Originaltitel');
+});
+
 it('allows a moderator to edit or delete any post and topic', function (): void {
     $author = User::factory()->create();
     $moderator = User::factory()->moderator()->create();
@@ -40,6 +59,15 @@ it('allows a moderator to edit or delete any post and topic', function (): void 
         ->assertRedirect();
 
     expect(Post::query()->find($post->id))->toBeNull();
+
+    $this->actingAs($moderator)
+        ->patch(route('topics.update', $topic), [
+            'title' => 'Moderierter Plauschtitel',
+            'body' => 'Moderierter Eröffnungstext.',
+        ])
+        ->assertRedirect();
+
+    expect($topic->fresh()->title)->toBe('Moderierter Plauschtitel');
 
     $this->actingAs($moderator)
         ->delete(route('topics.destroy', $topic))
