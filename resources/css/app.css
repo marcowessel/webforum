@@ -872,3 +872,9 @@
         width: 0%;
     }
 }
+
+.table-card-divider {
+    width: 15%;
+    height: 1px;
+    background-color: var(--color-amberwarm);
+}

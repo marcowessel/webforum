@@ -30,27 +30,21 @@
         </div>
 
         <!-- UNTERER TISCHKARTEN-KORPUS -->
-        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
+        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-2.5">
             <p class="text-ink text-base leading-relaxed backdrop-blur-[3px] rounded-xl">
                 {{ $category->description }}
             </p>
 
-            <div class="box-recessed rounded-2xl p-4 flex flex-col gap-3.5">
+            <div class="flex flex-col gap-3">
+                <div class="table-card-divider my-0.5" aria-hidden="true"></div>
                 @if ($category->latestTopic)
-                    <a href="{{ route('topics.show', $category->latestTopic) }}"
-                        class="bg-parchment rounded-xl p-3.5 border border-borderwarm shadow-2xs hover:border-amberwarm transition-colors no-underline block">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amberdark block">Aktuellster Plausch auf diesem Tisch:</span>
-                        <span class="font-bold text-ink block mt-0.5 text-base">„{{ $category->latestTopic->title }}“</span>
-                        <span class="text-xs text-inkmuted block mt-1">
-                            Letzte Wortmeldung von <strong class="text-ink">{{ $category->latestTopic->authorDisplayName() }}</strong>
-                            · {{ $category->latestTopic->last_activity_at?->diffForHumans() }}
-                        </span>
-                    </a>
+                    <p class="text-sm text-inkmuted">
+                        Zuletzt aktiv: <strong class="text-ink">{{ $category->latestTopic->last_activity_at?->diffForHumans() }}</strong>
+                    </p>
                 @else
-                    <div class="bg-parchment rounded-xl p-3.5 border border-borderwarm shadow-2xs">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amberdark block">Aktuellster Plausch auf diesem Tisch:</span>
-                        <span class="font-bold text-inkmuted block mt-0.5 text-base">Noch keine Plauschrunde – nimm gerne als Erste oder Erster Platz!</span>
-                    </div>
+                    <p class="text-sm text-inkmuted">
+                        Noch keine Plauschrunde – nimm gerne als Erste oder Erster Platz!
+                    </p>
                 @endif
 
                 <a href="{{ route('tables.show', $category) }}"
