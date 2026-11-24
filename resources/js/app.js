@@ -1,3 +1,5 @@
+import { generatePassphrase } from './passphrase';
+
 const FONT_SCALES = {
     normal: { className: 'font-scale-normal', label: 'Standard' },
     large: { className: 'font-scale-large', label: 'Groß' },
@@ -6,14 +8,6 @@ const FONT_SCALES = {
 
 const AUTH_HISTORY_KEY = 'stuebchen_has_account';
 
-const PASSPHRASES = [
-    'ApfelkuchenMitSahne',
-    'KaffeetasseUndGartenbank',
-    'SonntagsSpaziergangImWald',
-    'KaminfeuerUndWollsocken',
-];
-
-let passIdx = 0;
 let activeScrollAnimId = null;
 let toastTimeout = null;
 
@@ -318,9 +312,8 @@ window.PlauderStuebchen = {
         if (!input) {
             return;
         }
-        passIdx = (passIdx + 1) % PASSPHRASES.length;
         input.type = 'text';
-        input.value = PASSPHRASES[passIdx];
+        input.value = generatePassphrase();
 
         const toggleBtn = document.querySelector(`[data-password-toggle="${inputId}"]`);
         if (toggleBtn) {

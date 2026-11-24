@@ -316,7 +316,7 @@
                                 <label for="reg-pass" class="font-bold text-ink block mb-1">3. Dein persönliches Passwort:</label>
                                 <span class="text-xs text-inkmuted block mb-2">Mindestens 8 Zeichen. Du kannst es sichtbar schalten, um Tippfehler sofort zu sehen:</span>
                                 <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
-                                    <input type="password" id="reg-pass" name="password" placeholder="z. B. ApfelkuchenMitSahne" required
+                                    <input type="password" id="reg-pass" name="password" placeholder="z. B. Birke-Tasse-Sonne-Wald-47" required
                                         autocomplete="new-password" autocapitalize="none" spellcheck="false"
                                         class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
                                     <button type="button" data-password-toggle="reg-pass" aria-pressed="false" aria-label="Passwort anzeigen"
@@ -330,6 +330,9 @@
                                         class="btn-3d btn-3d-amber px-4 py-3 rounded-xl font-bold text-sm">
                                         🎲 Passwort vorschlagen
                                     </button>
+                                    <p class="text-xs text-inkmuted mt-2 leading-relaxed">
+                                        💡 <strong>Tipp:</strong> Du kannst diesen Vorschlag einfach übernehmen oder nach Wunsch leicht abwandeln – zum Beispiel noch ein eigenes Lieblingswort dranhängen.
+                                    </p>
                                 </div>
                             </div>
 
