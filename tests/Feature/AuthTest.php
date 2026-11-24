@@ -7,45 +7,43 @@ use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
-it('allows a guest to register in one step and logs them in', function (): void {
+it('allows a guest to register in one step without an email address and logs them in', function (): void {
     $response = $this->post(route('register'), [
         'name' => 'Gartenfreund_Hans',
-        'email' => 'hans@beispiel.test',
-        'password' => 'ApfelkuchenMitSahne',
+        'password' => 'Birke-Tasse-Sonne-Wald-47',
         'remember' => '1',
     ]);
 
     $response->assertRedirect();
     $this->assertAuthenticated();
 
-    $user = User::query()->where('email', 'hans@beispiel.test')->first();
+    $user = User::query()->where('name', 'Gartenfreund_Hans')->first();
     expect($user)->not->toBeNull()
-        ->and($user->name)->toBe('Gartenfreund_Hans')
+        ->and($user->email)->toBeNull()
         ->and($user->role)->toBe(UserRole::User)
-        ->and(Hash::check('ApfelkuchenMitSahne', $user->password))->toBeTrue();
+        ->and(Hash::check('Birke-Tasse-Sonne-Wald-47', $user->password))->toBeTrue();
 });
 
-it('rejects duplicate email addresses during registration', function (): void {
-    User::factory()->create(['email' => 'bereits@beispiel.test']);
+it('rejects duplicate nicknames during registration regardless of letter casing', function (): void {
+    User::factory()->create(['name' => 'Gartenfreund_Hans']);
 
     $response = $this->post(route('register'), [
-        'name' => 'Neues_Mitglied',
-        'email' => 'bereits@beispiel.test',
-        'password' => 'ApfelkuchenMitSahne',
+        'name' => 'gartenfreund_hans',
+        'password' => 'Birke-Tasse-Sonne-Wald-47',
     ]);
 
-    $response->assertSessionHasErrors('email');
+    $response->assertSessionHasErrors('name');
     $this->assertGuest();
 });
 
-it('allows an existing member to log in and log out', function (): void {
+it('allows an existing member to log in with their nickname and log out', function (): void {
     $user = User::factory()->create([
-        'email' => 'anna@beispiel.test',
+        'name' => 'Anna_S',
         'password' => 'SonntagsKaffee2026',
     ]);
 
     $loginResponse = $this->post(route('login'), [
-        'email' => 'anna@beispiel.test',
+        'name' => 'anna_s',
         'password' => 'SonntagsKaffee2026',
     ]);
 
@@ -59,15 +57,15 @@ it('allows an existing member to log in and log out', function (): void {
 
 it('rejects invalid login credentials', function (): void {
     User::factory()->create([
-        'email' => 'anna@beispiel.test',
+        'name' => 'Anna_S',
         'password' => 'SonntagsKaffee2026',
     ]);
 
     $response = $this->post(route('login'), [
-        'email' => 'anna@beispiel.test',
-        'password' => 'FalschesGeheimwort',
+        'name' => 'Anna_S',
+        'password' => 'FalschesPasswort',
     ]);
 
-    $response->assertSessionHasErrors('email', null, 'login');
+    $response->assertSessionHasErrors('name', null, 'login');
     $this->assertGuest();
 });

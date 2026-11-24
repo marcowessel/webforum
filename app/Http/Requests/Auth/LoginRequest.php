@@ -22,7 +22,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'name' => ['required', 'string'],
             'password' => ['required', 'string'],
         ];
     }
@@ -35,9 +35,8 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Bitte gib deine E-Mail-Adresse ein.',
-            'email.email' => 'Bitte prüfe, ob die E-Mail-Adresse vollständig ist (mit @).',
-            'password.required' => 'Bitte gib dein persönliches Geheimwort ein.',
+            'name.required' => 'Bitte gib deinen Rufnamen im Stübchen ein.',
+            'password.required' => 'Bitte gib dein persönliches Passwort ein.',
         ];
     }
 }

@@ -1,4 +1,4 @@
-import { generatePassphrase } from './passphrase';
+import { generateNickname, generatePassphrase } from './passphrase';
 
 const FONT_SCALES = {
     normal: { className: 'font-scale-normal', label: 'Standard' },
@@ -306,6 +306,14 @@ window.PlauderStuebchen = {
         }
         output.textContent = textarea.value;
         box.classList.toggle('hidden');
+    },
+    suggestNickname(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) {
+            return;
+        }
+        input.value = generateNickname();
+        input.focus({ preventScroll: true });
     },
     suggestPassphrase(inputId) {
         const input = document.getElementById(inputId);

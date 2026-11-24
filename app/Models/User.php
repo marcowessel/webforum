@@ -14,8 +14,8 @@ use Illuminate\Notifications\Notifiable;
 /**
  * Represents a registered forum member.
  *
- * Registration intentionally completes in one step without enforcing email
- * verification middleware to keep onboarding low-friction for older adults.
+ * Registration intentionally completes in one step without requiring an email
+ * address or verification flow to keep onboarding barrier-free for older adults.
  */
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]

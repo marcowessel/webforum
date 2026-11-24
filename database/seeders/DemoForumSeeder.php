@@ -86,9 +86,9 @@ class DemoForumSeeder extends Seeder
 
         foreach ($definitions as $key => [$name, $email, $role]) {
             $users[$key] = User::query()->firstOrCreate(
-                ['email' => $email],
+                ['name' => $name],
                 [
-                    'name' => $name,
+                    'email' => $email,
                     'password' => $password,
                     'role' => $role,
                     'email_verified_at' => now(),

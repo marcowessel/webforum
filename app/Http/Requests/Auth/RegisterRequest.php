@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class RegisterRequest extends FormRequest
 {
@@ -17,13 +20,28 @@ class RegisterRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, string|Closure>>
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:50'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'name' => [
+                'required',
+                'string',
+                'min:2',
+                'max:50',
+                'unique:users,name',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $normalized = Str::lower(trim((string) $value));
+                    $exists = User::query()
+                        ->whereRaw('LOWER(name) = ?', [$normalized])
+                        ->exists();
+
+                    if ($exists) {
+                        $fail('Dieser Rufname ist im Stübchen leider schon vergeben. Wähle bitte einen anderen oder nutze einen Vorschlag.');
+                    }
+                },
+            ],
             'password' => ['required', 'string', 'min:8'],
         ];
     }
@@ -39,11 +57,9 @@ class RegisterRequest extends FormRequest
             'name.required' => 'Bitte wähle einen Rufnamen für das Stübchen.',
             'name.min' => 'Dein Rufname sollte mindestens 2 Zeichen lang sein.',
             'name.max' => 'Dein Rufname darf höchstens 50 Zeichen lang sein.',
-            'email.required' => 'Bitte gib deine E-Mail-Adresse ein.',
-            'email.email' => 'Bitte prüfe, ob die E-Mail-Adresse vollständig ist (mit @).',
-            'email.unique' => 'Mit dieser E-Mail-Adresse gibt es schon einen Platz im Stübchen.',
-            'password.required' => 'Bitte wähle ein persönliches Geheimwort.',
-            'password.min' => 'Dein Geheimwort sollte mindestens 8 Zeichen lang sein.',
+            'name.unique' => 'Dieser Rufname ist im Stübchen leider schon vergeben. Wähle bitte einen anderen oder nutze einen Vorschlag.',
+            'password.required' => 'Bitte wähle ein persönliches Passwort.',
+            'password.min' => 'Dein Passwort sollte mindestens 8 Zeichen lang sein.',
         ];
     }
 }

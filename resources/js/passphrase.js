@@ -129,14 +129,143 @@ function cryptoRandomInt(maxExclusive) {
     return value % maxExclusive;
 }
 
+const NICKNAME_PREFIXES = [
+    // Block 1 (25)
+    'Gartenfreund', 'Kräuterfee', 'Sonntagsleser', 'Kaffeefreund', 'Wanderlust',
+    'Sternengucker', 'Bücherwurm', 'Teetrinker', 'Backstube', 'Waldspazierer',
+    'Blumenfreund', 'Morgengruß', 'Abendruhe', 'Holzwerk', 'Liedermund',
+    'Vogelfreund', 'Kuchenfan', 'Naturfreund', 'Rätselfuchs', 'Geschichtenfreund',
+    'Sonnenschein', 'Heimatfreund', 'Plauderfreund', 'Gemütlich', 'Kerzenschein',
+    // Block 2: Natur & Bäume (25)
+    'Birken', 'Linden', 'Tannen', 'Eichen', 'Buchen',
+    'Ahorn', 'Erlen', 'Weiden', 'Kiefern', 'Fichten',
+    'Ulmen', 'Eschen', 'Kastanien', 'Pappel', 'Moos',
+    'Farn', 'Wald', 'Forst', 'Hain', 'Wipfel',
+    'Zweig', 'Laub', 'Grün', 'Wurzel', 'Rinden',
+    // Block 3: Blumen & Garten (25)
+    'Rosen', 'Tulpen', 'Lilien', 'Nelken', 'Malven',
+    'Astern', 'Dahlien', 'Mohn', 'Klee', 'Flieder',
+    'Jasmin', 'Lavendel', 'Krokus', 'Narzissen', 'Veilchen',
+    'Garten', 'Beeten', 'Rasen', 'Hecken', 'Lauben',
+    'Blüten', 'Knospen', 'Kräuter', 'Salbei', 'Minz',
+    // Block 4: Küche & Backen (25)
+    'Apfel', 'Birnen', 'Kirsch', 'Pflaumen', 'Pfirsich',
+    'Trauben', 'Beeren', 'Zitronen', 'Orangen', 'Quitten',
+    'Mandel', 'Nuss', 'Honig', 'Zimt', 'Vanille',
+    'Kuchen', 'Torten', 'Brot', 'Brezel', 'Keks',
+    'Waffel', 'Sahne', 'Butter', 'Mehl', 'Zucker',
+    // Block 5: Getränke & Gemütlichkeit (25)
+    'Kaffee', 'Kakao', 'Tee', 'Milch', 'Saft',
+    'Most', 'Sirup', 'Tassen', 'Kannen', 'Becher',
+    'Stuben', 'Tisch', 'Sessel', 'Sofa', 'Kissen',
+    'Decken', 'Kamin', 'Lampen', 'Fenster', 'Dach',
+    'Giebel', 'Balkon', 'Terrassen', 'Flur', 'Heim',
+    // Block 6: Wetter & Jahreszeiten (25)
+    'Sonnen', 'Wolken', 'Regen', 'Schnee', 'Frost',
+    'Tau', 'Nebel', 'Wind', 'Brisen', 'Himmel',
+    'Stern', 'Mond', 'Morgen', 'Mittag', 'Abend',
+    'Nacht', 'Frühling', 'Sommer', 'Herbst', 'Winter',
+    'Wärme', 'Glanz', 'Licht', 'Funken', 'Strahl',
+    // Block 7: Musik, Bücher & Handwerk (25)
+    'Lieder', 'Melodie', 'Klang', 'Ton', 'Chor',
+    'Geigen', 'Flöten', 'Klavier', 'Orgel', 'Harfen',
+    'Glocken', 'Reim', 'Gedicht', 'Bücher', 'Seiten',
+    'Brief', 'Tinte', 'Feder', 'Album', 'Chronik',
+    'Märchen', 'Wolle', 'Garn', 'Leinen', 'Seiden',
+    // Block 8: Landschaft & Ausflug (25)
+    'Berg', 'Hügel', 'Tal', 'Wiesen', 'Feld',
+    'Heide', 'Moor', 'Felsen', 'Stein', 'Kiesel',
+    'Bach', 'Fluss', 'Strom', 'See', 'Teich',
+    'Quellen', 'Brunnen', 'Ufer', 'Strand', 'Insel',
+    'Bucht', 'Küsten', 'Wander', 'Pfad', 'Brücken',
+    // Block 9: Freundliche Eigenschaften & Gefühle (25)
+    'Froh', 'Heiter', 'Sanft', 'Ruhig', 'Hell',
+    'Klar', 'Warm', 'Mild', 'Leise', 'Echt',
+    'Treu', 'Wach', 'Klug', 'Fein', 'Stark',
+    'Bunt', 'Stolz', 'Frei', 'Herz', 'Friedens',
+    'Glücks', 'Hoffnungs', 'Freuden', 'Dank', 'Trost',
+];
+
+const NICKNAME_NOUNS = [
+    // Block 1 (25)
+    'Birke', 'Linde', 'Tanne', 'Eiche', 'Rose',
+    'Tulpe', 'Amsel', 'Meise', 'Fink', 'Sonne',
+    'Wolke', 'Brise', 'Quelle', 'Wiese', 'Garten',
+    'Tasse', 'Kanne', 'Kuchen', 'Honig', 'Apfel',
+    'Kirsche', 'Flieder', 'Lavendel', 'Stern', 'Wald',
+    // Block 2: Bäume & Pflanzen (25)
+    'Buche', 'Erle', 'Weide', 'Kiefer', 'Ahorn',
+    'Pappel', 'Fichte', 'Ulme', 'Esche', 'Kastanie',
+    'Moos', 'Farn', 'Zweig', 'Krone', 'Blatt',
+    'Knospe', 'Blüte', 'Lilie', 'Nelke', 'Malve',
+    'Aster', 'Dahlie', 'Mohn', 'Klee', 'Veilchen',
+    // Block 3: Vögel & Tiere (25)
+    'Drossel', 'Star', 'Spatz', 'Taube', 'Schwalbe',
+    'Storch', 'Kranich', 'Ente', 'Gans', 'Schwan',
+    'Eule', 'Specht', 'Rotkehlchen', 'Zaunkönig', 'Kleiber',
+    'Igel', 'Hase', 'Fuchs', 'Reh', 'Hirsch',
+    'Biene', 'Hummel', 'Falter', 'Libelle', 'Marienkäfer',
+    // Block 4: Küche, Backen & Obst (25)
+    'Birne', 'Pflaume', 'Zwetschge', 'Pfirsich', 'Traube',
+    'Beere', 'Melone', 'Zitrone', 'Orange', 'Quitte',
+    'Mandel', 'Nuss', 'Torte', 'Brot', 'Semmel',
+    'Brezel', 'Zopf', 'Keks', 'Waffel', 'Vanille',
+    'Zimt', 'Minze', 'Salbei', 'Thymian', 'Majoran',
+    // Block 5: Stübchen & Gemütlichkeit (25)
+    'Stube', 'Tisch', 'Stuhl', 'Bank', 'Sofa',
+    'Sessel', 'Kissen', 'Decke', 'Teppich', 'Fenster',
+    'Türe', 'Dach', 'Giebel', 'Kamin', 'Lampe',
+    'Kerze', 'Flamme', 'Balkon', 'Terrasse', 'Becher',
+    'Krug', 'Glas', 'Schale', 'Teller', 'Laube',
+    // Block 6: Musik, Bücher & Handwerk (25)
+    'Lied', 'Melodie', 'Klang', 'Geige', 'Flöte',
+    'Klavier', 'Harfe', 'Glocke', 'Reim', 'Gedicht',
+    'Buch', 'Heft', 'Seite', 'Brief', 'Feder',
+    'Album', 'Chronik', 'Märchen', 'Fabel', 'Rätsel',
+    'Wolle', 'Faden', 'Muster', 'Schleife', 'Kranz',
+    // Block 7: Landschaft & Ausflug (25)
+    'Berg', 'Hügel', 'Tal', 'Feld', 'Heide',
+    'Fels', 'Stein', 'Kiesel', 'Bach', 'Fluss',
+    'Strom', 'See', 'Teich', 'Brunnen', 'Ufer',
+    'Strand', 'Insel', 'Bucht', 'Küste', 'Pfad',
+    'Steg', 'Brücke', 'Allee', 'Mühle', 'Turm',
+    // Block 8: Wetter, Licht & Zeit (25)
+    'Regen', 'Schnee', 'Tau', 'Nebel', 'Wind',
+    'Himmel', 'Mond', 'Regenbogen', 'Morgen', 'Abend',
+    'Frühling', 'Sommer', 'Herbst', 'Winter', 'Wärme',
+    'Licht', 'Glanz', 'Schein', 'Funken', 'Strahl',
+    'Schimmer', 'Sternbild', 'Horizont', 'Tag', 'Pause',
+    // Block 9: Freundliche Rollen & Gefühle (25)
+    'Freund', 'Nachbar', 'Runde', 'Kreis', 'Heimat',
+    'Freude', 'Ruhe', 'Frieden', 'Glück', 'Dank',
+    'Trost', 'Mut', 'Kraft', 'Hoffnung', 'Treue',
+    'Lachen', 'Lächeln', 'Gruß', 'Besuch', 'Herz',
+    'Seele', 'Gefährte', 'Bote', 'Sammler', 'Gucker',
+];
+
 /**
- * Generate a readable passphrase of 4 random words and a 2-digit number
+ * Generate a friendly, easy-to-remember nickname suggestion without hyphens
+ * (e.g. "HeimatfreundLavendel61" or "GartenfreundBirke") using Web Crypto randomness.
+ */
+export function generateNickname() {
+    const prefix = NICKNAME_PREFIXES[cryptoRandomInt(NICKNAME_PREFIXES.length)];
+    const noun = NICKNAME_NOUNS[cryptoRandomInt(NICKNAME_NOUNS.length)];
+    const suffix = cryptoRandomInt(10) === 0 ? '' : String(cryptoRandomInt(10000));
+
+    return `${prefix}${noun}${suffix}`;
+}
+
+/**
+ * Generate a readable passphrase of 4 distinct random words and a 2-digit number
  * separated by hyphens (e.g. "Birke-Tasse-Sonne-Wald-47").
  */
 export function generatePassphrase() {
     const words = [];
-    for (let i = 0; i < 4; i += 1) {
-        words.push(PASSPHRASE_WORDS[cryptoRandomInt(PASSPHRASE_WORDS.length)]);
+    while (words.length < 4) {
+        const candidate = PASSPHRASE_WORDS[cryptoRandomInt(PASSPHRASE_WORDS.length)];
+        if (!words.includes(candidate)) {
+            words.push(candidate);
+        }
     }
     const twoDigits = String(cryptoRandomInt(100)).padStart(2, '0');
 

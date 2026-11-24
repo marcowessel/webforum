@@ -26,9 +26,9 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->firstName().'_'.fake()->lastName(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'name' => fake()->firstName().'_'.fake()->lastName().'_'.fake()->unique()->numberBetween(100, 9999),
+            'email' => null,
+            'email_verified_at' => null,
             'password' => static::$password ??= Hash::make('password'),
             'role' => UserRole::User,
             'remember_token' => Str::random(10),

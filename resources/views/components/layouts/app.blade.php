@@ -289,50 +289,45 @@
                     <div id="auth-tab-sheet" class="auth-tab-panel">
                         <!-- Formular A: 1-Schritt-Beitritt -->
                         <form id="form-register" role="tabpanel" aria-labelledby="tab-auth-register"
-                            method="POST" action="{{ route('register') }}" class="flex flex-col gap-5">
+                            method="POST" action="{{ route('register') }}" class="flex flex-col gap-4">
                             @csrf
-                            <div class="bg-sagelight border-2 border-sage p-4 rounded-2xl text-sm text-ink">
+                            <div class="bg-sagelight border-2 border-sage p-3.5 rounded-2xl text-sm text-ink">
                                 <strong class="text-sagedark block text-base">🌸 Für neue Gäste: In 1 Schritt eigenen Platz einrichten</strong>
-                                <span>Keine Rätselbilder, keine Bestätigungs-E-Mails und keine Pflicht zum echten Nachnamen. Nach einem Klick bist du direkt dabei!</span>
+                                <span>Keine E-Mail-Adresse, keine Rätselbilder und keine Pflicht zum echten Nachnamen. Nach einem Klick bist du direkt dabei!</span>
                             </div>
 
                             <div>
                                 <label for="reg-name" class="font-bold text-ink block mb-1">1. Dein Rufname im Stübchen:</label>
-                                <span class="text-xs text-inkmuted block mb-2">Vorname oder Spitzname genügt (z. B. „Gartenfreund Hans")</span>
+                                <span class="text-xs text-inkmuted block mb-1.5">Frei wählbarer Spitzname (im Stübchen eindeutig, z. B. „Gartenfreund Hans“)</span>
                                 <input type="text" id="reg-name" name="name" value="{{ old('name') }}" placeholder="z. B. Kräuterfee Martha" required
-                                    autocomplete="nickname"
+                                    autocomplete="username"
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
+                                <div class="mt-2.5 flex flex-col sm:flex-row sm:items-center gap-3">
+                                    <button type="button" onclick="window.PlauderStuebchen.suggestNickname('reg-name')"
+                                        class="btn-3d btn-3d-amber px-4 py-3 rounded-xl font-bold text-sm shrink-0">
+                                        🎲 Rufnamen vorschlagen
+                                    </button>
+                                </div>
                             </div>
 
                             <div>
-                                <label for="reg-email" class="font-bold text-ink block mb-1">2. Deine E-Mail-Adresse:</label>
-                                <span class="text-xs text-inkmuted block mb-2">Bleibt für andere unsichtbar (nur für dein Konto)</span>
-                                <input type="email" id="reg-email" name="email" value="{{ old('email') }}" placeholder="martha@beispiel.test" required
-                                    autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"
-                                    class="input-well w-full rounded-xl p-3.5 font-bold" />
-                            </div>
-
-                            <div>
-                                <label for="reg-pass" class="font-bold text-ink block mb-1">3. Dein persönliches Passwort:</label>
-                                <span class="text-xs text-inkmuted block mb-2">Mindestens 8 Zeichen. Du kannst es sichtbar schalten, um Tippfehler sofort zu sehen:</span>
+                                <label for="reg-pass" class="font-bold text-ink block mb-1">2. Dein persönliches Passwort:</label>
+                                <span class="text-xs text-inkmuted block mb-1.5">Mindestens 8 Zeichen. Du kannst es sichtbar schalten, um Tippfehler sofort zu sehen:</span>
                                 <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
                                     <input type="password" id="reg-pass" name="password" placeholder="z. B. Birke-Tasse-Sonne-Wald-47" required
                                         autocomplete="new-password" autocapitalize="none" spellcheck="false"
                                         class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
                                     <button type="button" data-password-toggle="reg-pass" aria-pressed="false" aria-label="Passwort anzeigen"
                                         onclick="window.PlauderStuebchen.togglePasswordVisibility('reg-pass', this)"
-                                        class="btn-3d btn-3d-light px-4 py-3 rounded-xl sm:rounded-r-xl sm:rounded-l-none sm:mb-[5px] sm:min-w-[9.5rem] text-center font-bold text-sm shrink-0">
+                                        class="btn-3d btn-3d-light px-4 py-3 rounded-xl sm:rounded-r-xl sm:rounded-l-none sm:mb-[5px] sm:min-w-[11rem] text-center font-bold text-sm shrink-0">
                                         👁️ Anzeigen
                                     </button>
                                 </div>
-                                <div class="mt-3">
+                                <div class="mt-2.5 flex flex-col sm:flex-row sm:items-center gap-3">
                                     <button type="button" onclick="window.PlauderStuebchen.suggestPassphrase('reg-pass')"
-                                        class="btn-3d btn-3d-amber px-4 py-3 rounded-xl font-bold text-sm">
+                                        class="btn-3d btn-3d-amber px-4 py-3 rounded-xl font-bold text-sm shrink-0">
                                         🎲 Passwort vorschlagen
                                     </button>
-                                    <p class="text-xs text-inkmuted mt-2 leading-relaxed">
-                                        💡 <strong>Tipp:</strong> Du kannst diesen Vorschlag einfach übernehmen oder nach Wunsch leicht abwandeln – zum Beispiel noch ein eigenes Lieblingswort dranhängen.
-                                    </p>
                                 </div>
                             </div>
 
@@ -354,13 +349,13 @@
                             @csrf
                             <div class="bg-amberlight border-2 border-amberwarm p-4 rounded-2xl text-sm text-ink">
                                 <strong class="text-amberdark block text-base">🔑 Für bekannte Gesichter mit vorhandenem Konto</strong>
-                                <span>Trage hier einfach deine bekannte E-Mail-Adresse und dein Passwort ein.</span>
+                                <span>Trage hier einfach deinen bekannten Rufnamen und dein Passwort ein.</span>
                             </div>
 
                             <div>
-                                <label for="login-email" class="font-bold text-ink block mb-1.5">1. Deine E-Mail-Adresse:</label>
-                                <input type="email" id="login-email" name="email" value="{{ old('email') }}" required
-                                    autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                                <label for="login-name" class="font-bold text-ink block mb-1.5">1. Dein Rufname im Stübchen:</label>
+                                <input type="text" id="login-name" name="name" value="{{ old('name') }}" placeholder="z. B. Gartenfreund Hans" required
+                                    autocomplete="username"
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
                             </div>
 
@@ -544,7 +539,7 @@
                     window.PlauderStuebchen.switchAuthTab('login');
                 });
             </script>
-        @elseif ($errors->has('name') || $errors->has('email') || $errors->has('password'))
+        @elseif ($errors->has('name') || $errors->has('password'))
             <script>
                 document.addEventListener('DOMContentLoaded', () => {
                     window.PlauderStuebchen.openModal('auth-modal');

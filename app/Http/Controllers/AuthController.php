@@ -9,12 +9,14 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 /**
  * Handles one-step registration, sign-in, and sign-out via the shared auth modal.
  *
- * Defaults "remember me" to true so older members are not repeatedly logged out
- * across browser restarts, and regenerates sessions on entry to prevent fixation.
+ * Registration requires only a unique nickname (`name`) and password—no email
+ * address—to remove onboarding barriers for older adults. Defaults "remember me"
+ * to true across browser restarts and regenerates sessions on entry.
  */
 class AuthController extends Controller
 {
@@ -22,7 +24,6 @@ class AuthController extends Controller
     {
         $user = User::query()->create([
             'name' => $request->string('name')->trim()->toString(),
-            'email' => $request->string('email')->trim()->lower()->toString(),
             'password' => $request->string('password')->toString(),
             'role' => UserRole::User,
         ]);
@@ -35,8 +36,13 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): RedirectResponse
     {
+        $inputName = $request->string('name')->trim()->toString();
+        $matchedUser = User::query()
+            ->whereRaw('LOWER(name) = ?', [Str::lower($inputName)])
+            ->first();
+
         $credentials = [
-            'email' => $request->string('email')->trim()->lower()->toString(),
+            'name' => $matchedUser?->name ?? $inputName,
             'password' => $request->string('password')->toString(),
         ];
 
@@ -44,8 +50,8 @@ class AuthController extends Controller
             // Route credential errors into the `login` bag so the modal reopens on the login tab
             // without colliding with registration field errors.
             return back()
-                ->withErrors(['email' => 'Diese E-Mail-Adresse oder das Geheimwort stimmt leider nicht.'], 'login')
-                ->withInput($request->only('email'));
+                ->withErrors(['name' => 'Dieser Rufname oder das Passwort stimmt leider nicht.'], 'login')
+                ->withInput($request->only('name'));
         }
 
         $request->session()->regenerate();
