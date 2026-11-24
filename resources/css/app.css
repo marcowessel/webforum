@@ -48,6 +48,7 @@
 }
 
 @layer base {
+
     /* ==========================================================================
        1. GRÖSSERE STANDARD-TYPOGRAFIE & SKALIERUNG (21px -> 24px -> 28px)
        ========================================================================== */
@@ -148,6 +149,7 @@
     }
 
     @-moz-document url-prefix() {
+
         html,
         * {
             scrollbar-width: auto;
@@ -558,7 +560,7 @@
     }
 
     /* ==========================================================================
-       7. PLAUDERTISCH-KARTEN MIT HOLZTEXTUR, TISCHDECKE & TISCHBEINEN
+       7. PLAUDERTISCH-KARTEN MIT RUHIGER TISCHFLÄCHE, TISCHDECKE & TISCHBEINEN
        ========================================================================== */
     .plaudertisch-card {
         position: relative;
@@ -598,12 +600,7 @@
         z-index: 2;
         overflow: hidden;
         background-color: #FCF6EC;
-        background-image:
-            url('/images/holztextur-warm.png'),
-            linear-gradient(180deg, #FFFDF9 0%, #F7EBDA 100%);
-        background-size: 920px auto, 100% 100%;
-        background-repeat: repeat, no-repeat;
-        background-position: center top, 0 0;
+        background-image: linear-gradient(180deg, #FFFDF9 0%, #F7EBDA 100%);
         border: 3px solid #6E4F32;
         border-bottom: 9px solid #5C3D20;
         border-radius: 1.5rem;
@@ -615,36 +612,20 @@
         box-shadow: 0 18px 30px -6px rgba(42, 28, 14, 0.32), 0 6px 14px -2px rgba(42, 28, 14, 0.18);
     }
 
-    .plaudertisch-card:nth-child(2n) .plaudertisch-surface {
-        background-position: 280px -120px, 0 0;
-    }
-
-    .plaudertisch-card:nth-child(3n) .plaudertisch-surface {
-        background-position: -180px -260px, 0 0;
-    }
-
-    .plaudertisch-card:nth-child(4n) .plaudertisch-surface {
-        background-position: 440px -380px, 0 0;
-    }
-
     .tischdecke-header {
         position: relative;
         border-radius: 1.3rem 1.3rem 0 0;
         background-image:
-            repeating-linear-gradient(
-                45deg,
+            repeating-linear-gradient(45deg,
                 rgba(255, 253, 249, 0.05) 0px,
                 rgba(255, 253, 249, 0.05) 6px,
                 transparent 6px,
-                transparent 12px
-            ),
-            repeating-linear-gradient(
-                -45deg,
+                transparent 12px),
+            repeating-linear-gradient(-45deg,
                 rgba(24, 20, 17, 0.05) 0px,
                 rgba(24, 20, 17, 0.05) 6px,
                 transparent 6px,
-                transparent 12px
-            );
+                transparent 12px);
         border-bottom: 4px solid rgba(24, 20, 17, 0.25);
         box-shadow: 0 4px 10px rgba(24, 20, 17, 0.12);
     }
