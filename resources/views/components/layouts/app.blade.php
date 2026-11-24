@@ -118,7 +118,7 @@
                         <x-hint-bubble position="bottom" text="Hallo {{ auth()->user()->name }}! Hier kannst du dich für heute verabschieden.">
                             <button type="button" onclick="window.PlauderStuebchen.toggleSortDropdown(this)" aria-haspopup="menu" aria-expanded="false"
                                 aria-label="Hallo {{ auth()->user()->name }}, Konto-Menü öffnen"
-                                class="sort-dropdown-btn btn-3d btn-3d-light px-3 py-1.5 min-h-[54px] h-[54px] rounded-2xl font-bold text-base inline-flex items-center justify-between gap-2.5 whitespace-nowrap cursor-pointer">
+                                class="sort-dropdown-btn btn-3d btn-3d-light px-3.5 py-1.5 min-h-[54px] rounded-2xl font-bold text-base flex items-center justify-between gap-2.5 whitespace-nowrap cursor-pointer">
                                 <span class="w-9 h-9 rounded-xl {{ auth()->user()->isStaff() ? 'bg-sage border-sagedark' : 'bg-amberwarm border-amberdark' }} text-parchment font-editorial font-bold text-sm flex items-center justify-center border-2 shrink-0 shadow-xs" aria-hidden="true">
                                     {{ $headerUserInitials }}
                                 </span>
@@ -300,6 +300,7 @@
                                 <label for="reg-name" class="font-bold text-ink block mb-1">1. Dein Rufname im Stübchen:</label>
                                 <span class="text-xs text-inkmuted block mb-2">Vorname oder Spitzname genügt (z. B. „Gartenfreund Hans")</span>
                                 <input type="text" id="reg-name" name="name" value="{{ old('name') }}" placeholder="z. B. Kräuterfee Martha" required
+                                    autocomplete="nickname"
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
                             </div>
 
@@ -307,6 +308,7 @@
                                 <label for="reg-email" class="font-bold text-ink block mb-1">2. Deine E-Mail-Adresse:</label>
                                 <span class="text-xs text-inkmuted block mb-2">Bleibt für andere unsichtbar (nur für dein Konto)</span>
                                 <input type="email" id="reg-email" name="email" value="{{ old('email') }}" placeholder="martha@beispiel.test" required
+                                    autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
                             </div>
 
@@ -315,6 +317,7 @@
                                 <span class="text-xs text-inkmuted block mb-2">Mindestens 8 Zeichen. Du kannst es sichtbar schalten, um Tippfehler sofort zu sehen:</span>
                                 <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
                                     <input type="password" id="reg-pass" name="password" placeholder="z. B. ApfelkuchenMitSahne" required
+                                        autocomplete="new-password" autocapitalize="none" spellcheck="false"
                                         class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
                                     <button type="button" data-password-toggle="reg-pass" aria-pressed="false" aria-label="Passwort anzeigen"
                                         onclick="window.PlauderStuebchen.togglePasswordVisibility('reg-pass', this)"
@@ -354,6 +357,7 @@
                             <div>
                                 <label for="login-email" class="font-bold text-ink block mb-1.5">1. Deine E-Mail-Adresse:</label>
                                 <input type="email" id="login-email" name="email" value="{{ old('email') }}" required
+                                    autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
                             </div>
 
@@ -361,6 +365,7 @@
                                 <label for="login-pass" class="font-bold text-ink block mb-1.5">2. Dein persönliches Passwort:</label>
                                 <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
                                     <input type="password" id="login-pass" name="password" required
+                                        autocomplete="current-password" autocapitalize="none" spellcheck="false"
                                         class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
                                     <button type="button" data-password-toggle="login-pass" aria-pressed="false" aria-label="Passwort anzeigen"
                                         onclick="window.PlauderStuebchen.togglePasswordVisibility('login-pass', this)"

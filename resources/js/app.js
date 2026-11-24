@@ -4,6 +4,8 @@ const FONT_SCALES = {
     xlarge: { className: 'font-scale-xlarge', label: 'Sehr groß' },
 };
 
+const AUTH_HISTORY_KEY = 'stuebchen_has_account';
+
 const PASSPHRASES = [
     'ApfelkuchenMitSahne',
     'KaffeetasseUndGartenbank',
@@ -174,6 +176,19 @@ function switchAuthTab(mode) {
         regTab.className = 'auth-tab-btn is-inactive text-center';
         regTab.setAttribute('aria-selected', 'false');
         sheet.style.borderColor = '#B45309';
+    }
+}
+
+function syncAuthTabPreference() {
+    const authModal = document.getElementById('auth-modal');
+
+    if (!authModal) {
+        localStorage.setItem(AUTH_HISTORY_KEY, '1');
+        return;
+    }
+
+    if (localStorage.getItem(AUTH_HISTORY_KEY) === '1') {
+        switchAuthTab('login');
     }
 }
 
@@ -355,6 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedScale = localStorage.getItem('stuebchen_font_scale') || 'normal';
     applyFontScale(savedScale, false);
     updateScrollTopButton();
+    syncAuthTabPreference();
 
     const toastEl = document.getElementById('toast-container');
     if (toastEl && !toastEl.classList.contains('hidden')) {

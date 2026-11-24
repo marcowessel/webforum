@@ -18,6 +18,7 @@
     </label>
     <div class="flex-1 flex flex-col sm:flex-row items-stretch gap-2 sm:gap-0">
         <input type="search" id="{{ $inputId }}" name="q" value="{{ $query }}"
+            enterkeyhint="search"
             placeholder="Hier Suchwort eintippen (z. B. Apfelkuchen, Rosen, Rätsel)..."
             class="input-on-dark flex-1 px-4 py-3 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] font-bold text-ink" />
         <button type="submit"
