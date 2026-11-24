@@ -107,19 +107,43 @@
 
                 <!-- 3. Ins Stübchen eintreten / Angemeldet -->
                 @auth
-                    <span class="px-4 py-3 min-h-[54px] rounded-2xl bg-amberlight border-2 border-amberwarm text-amberdark font-bold flex items-center gap-2 text-base whitespace-nowrap">
-                        <span>☕</span>
-                        <span>{{ auth()->user()->name }}</span>
-                    </span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-hint-bubble position="bottom" text="Meldet dich sicher vom PlauderStübchen ab.">
-                            <button type="submit"
-                                class="btn-3d btn-3d-light px-4 py-3 min-h-[54px] rounded-2xl font-bold text-base whitespace-nowrap">
-                                Für heute verabschieden
+                    @php
+                        $headerUserInitials = collect(preg_split('/\s+/', trim(auth()->user()->name)))
+                            ->filter()
+                            ->take(2)
+                            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+                            ->implode('');
+                    @endphp
+                    <div class="sort-dropdown relative">
+                        <x-hint-bubble position="bottom" text="Hallo {{ auth()->user()->name }}! Hier kannst du dich für heute verabschieden.">
+                            <button type="button" onclick="window.PlauderStuebchen.toggleSortDropdown(this)" aria-haspopup="menu" aria-expanded="false"
+                                aria-label="Hallo {{ auth()->user()->name }}, Konto-Menü öffnen"
+                                class="sort-dropdown-btn btn-3d btn-3d-light px-3 py-1.5 min-h-[54px] h-[54px] rounded-2xl font-bold text-base inline-flex items-center justify-between gap-2.5 whitespace-nowrap cursor-pointer">
+                                <span class="w-9 h-9 rounded-xl {{ auth()->user()->isStaff() ? 'bg-sage border-sagedark' : 'bg-amberwarm border-amberdark' }} text-parchment font-editorial font-bold text-sm flex items-center justify-center border-2 shrink-0 shadow-xs" aria-hidden="true">
+                                    {{ $headerUserInitials }}
+                                </span>
+                                <svg class="sort-chevron w-5 h-5 text-amberwarm shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                </svg>
                             </button>
                         </x-hint-bubble>
-                    </form>
+                        <div role="menu"
+                            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[220px] w-max rounded-xl border-2 border-borderwarm bg-[#F4E9D8] shadow-xl p-2 flex flex-col gap-1.5 z-30">
+                            <div class="px-3 py-2 text-xs text-inkmuted border-b border-borderwarm/50">
+                                Schön, dass du da bist, <strong class="text-ink block text-sm">{{ auth()->user()->name }}</strong>
+                            </div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" role="menuitem"
+                                    class="w-full text-left px-3 py-2.5 rounded-lg font-bold text-sm text-ink hover:bg-canvas transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                    <svg class="w-5 h-5 text-amberwarm shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                    </svg>
+                                    <span>Für heute verabschieden</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 @else
                     <x-hint-bubble position="bottom" text="Melde dich an oder richte dir in nur 1 Schritt kostenlos deinen eigenen Platz im Stübchen ein.">
                         <button type="button" onclick="window.PlauderStuebchen.openModal('auth-modal')"
