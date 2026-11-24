@@ -509,7 +509,7 @@
         color: var(--color-terracottadark);
     }
 
-    #opening-post-actions>.vote-horizontal-capsule {
+    #opening-post-actions > .vote-horizontal-capsule {
         align-self: flex-start;
     }
 
