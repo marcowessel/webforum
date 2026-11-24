@@ -181,6 +181,13 @@ function syncAuthTabPreference() {
         return;
     }
 
+    const errorTab = authModal.dataset.authErrorTab;
+    if (errorTab === 'login' || errorTab === 'register') {
+        switchAuthTab(errorTab);
+        openModal('auth-modal');
+        return;
+    }
+
     if (localStorage.getItem(AUTH_HISTORY_KEY) === '1') {
         switchAuthTab('login');
     }
@@ -357,14 +364,18 @@ window.PlauderStuebchen = {
         bodyInput.value = bodyText;
         openModal('edit-topic-modal');
     },
-    openEditModal(actionUrl, bodyText) {
+    openEditModal(actionUrl, bodyText, postId = null) {
         const form = document.getElementById('edit-post-form');
         const textarea = document.getElementById('edit-post-textarea');
+        const postIdInput = document.getElementById('edit-post-id');
         if (!form || !textarea) {
             return;
         }
         form.action = actionUrl;
         textarea.value = bodyText;
+        if (postIdInput) {
+            postIdInput.value = postId ?? '';
+        }
         openModal('edit-post-modal');
     },
     openDeleteModal(actionUrl, itemLabel) {
@@ -384,6 +395,16 @@ document.addEventListener('DOMContentLoaded', () => {
     applyFontScale(savedScale, false);
     updateScrollTopButton();
     syncAuthTabPreference();
+
+    const modalToOpen = document.querySelector('.modal-backdrop[data-open-on-load="true"]');
+    if (modalToOpen) {
+        openModal(modalToOpen.id);
+    } else {
+        const errorScrollTarget = document.querySelector('[data-scroll-to-error="true"]');
+        if (errorScrollTarget) {
+            smoothScrollToElement(errorScrollTarget, { block: 'center' });
+        }
+    }
 
     const toastEl = document.getElementById('toast-container');
     if (toastEl && !toastEl.classList.contains('hidden')) {

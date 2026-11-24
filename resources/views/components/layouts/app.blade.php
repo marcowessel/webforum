@@ -161,24 +161,6 @@
 
     <!-- HAUPTINHALT -->
     <main id="hauptinhalt" tabindex="-1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
-        @if ($errors->any() || $errors->login->any())
-            <div role="alert" aria-live="assertive"
-                class="bg-terracottalight border-3 border-terracotta text-terracottadark rounded-2xl p-5 font-bold flex flex-col gap-2 shadow-md">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl shrink-0" aria-hidden="true">⚠️</span>
-                    <span>Bitte schau kurz noch einmal über deine Eingaben:</span>
-                </div>
-                <ul class="list-disc list-inside text-base font-normal">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                    @foreach ($errors->login->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         {{ $slot }}
     </main>
 
@@ -259,7 +241,15 @@
 
     <!-- MODAL 2: 1-SCHRITT-BEITRITT & EINTRETEN -->
     @guest
-        <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" class="modal-backdrop">
+        @php
+            $hasLoginErrors = $errors->login->any();
+            $hasRegisterErrors = $errors->has('name') || $errors->has('password');
+            $authErrorTab = $hasLoginErrors ? 'login' : ($hasRegisterErrors ? 'register' : '');
+            $isLoginError = $authErrorTab === 'login';
+        @endphp
+        <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"
+            data-auth-error-tab="{{ $authErrorTab }}"
+            class="modal-backdrop{{ $authErrorTab !== '' ? ' is-open' : '' }}">
             <div class="modal-panel bg-recessed border-4 border-borderdark rounded-3xl max-w-3xl w-full p-6 sm:p-8 flex flex-col gap-5">
                 <div class="flex items-start justify-between gap-4">
                     <div>
@@ -275,22 +265,24 @@
 
                 <div>
                     <div class="auth-tab-bar" role="tablist" aria-label="Wähle zwischen Neuanmeldung und Mitglieder-Login">
-                        <button type="button" role="tab" aria-selected="true" aria-controls="form-register" id="tab-auth-register"
-                            onclick="window.PlauderStuebchen.switchAuthTab('register')" class="auth-tab-btn is-active-sage text-center">
+                        <button type="button" role="tab" aria-selected="{{ $isLoginError ? 'false' : 'true' }}" aria-controls="form-register" id="tab-auth-register"
+                            onclick="window.PlauderStuebchen.switchAuthTab('register')" class="auth-tab-btn {{ $isLoginError ? 'is-inactive' : 'is-active-sage' }} text-center">
                             <span class="text-lg sm:text-xl font-bold block">🌸 Neu hier?<br> (Kostenlos beitreten)</span>
                         </button>
                         
-                        <button type="button" role="tab" aria-selected="false" aria-controls="form-login" id="tab-auth-login"
-                            onclick="window.PlauderStuebchen.switchAuthTab('login')" class="auth-tab-btn is-inactive text-center">
+                        <button type="button" role="tab" aria-selected="{{ $isLoginError ? 'true' : 'false' }}" aria-controls="form-login" id="tab-auth-login"
+                            onclick="window.PlauderStuebchen.switchAuthTab('login')" class="auth-tab-btn {{ $isLoginError ? 'is-active-amber' : 'is-inactive' }} text-center">
                             <span class="text-lg sm:text-xl font-bold block">🔑 Bereits Mitglied? (Anmelden)</span>
                         </button>
                     </div>
 
-                    <div id="auth-tab-sheet" class="auth-tab-panel">
+                    <div id="auth-tab-sheet" class="auth-tab-panel" style="border-color: {{ $isLoginError ? '#B45309' : '#266344' }};">
                         <!-- Formular A: 1-Schritt-Beitritt -->
                         <form id="form-register" role="tabpanel" aria-labelledby="tab-auth-register"
-                            method="POST" action="{{ route('register') }}" class="flex flex-col gap-4">
+                            method="POST" action="{{ route('register') }}" class="{{ $isLoginError ? 'hidden ' : '' }}flex flex-col gap-4">
                             @csrf
+                            <x-form-errors />
+
                             <div class="bg-sagelight border-2 border-sage p-3.5 rounded-2xl text-sm text-ink">
                                 <strong class="text-sagedark block text-base">🌸 Für neue Gäste: In 1 Schritt eigenen Platz einrichten</strong>
                                 <span>Keine E-Mail-Adresse, keine Rätselbilder und keine Pflicht zum echten Nachnamen. Nach einem Klick bist du direkt dabei!</span>
@@ -299,8 +291,9 @@
                             <div>
                                 <label for="reg-name" class="font-bold text-ink block mb-1">1. Dein Rufname im Stübchen:</label>
                                 <span class="text-xs text-inkmuted block mb-1.5">Frei wählbarer Spitzname (im Stübchen eindeutig, z. B. „Gartenfreund Hans“)</span>
-                                <input type="text" id="reg-name" name="name" value="{{ old('name') }}" placeholder="z. B. Kräuterfee Martha" required
+                                <input type="text" id="reg-name" name="name" value="{{ $hasLoginErrors ? '' : old('name') }}" placeholder="z. B. Kräuterfee Martha" required
                                     autocomplete="username"
+                                    @if ($errors->has('name')) aria-invalid="true" @endif
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
                                 <div class="mt-2.5 flex flex-col sm:flex-row sm:items-center gap-3">
                                     <button type="button" onclick="window.PlauderStuebchen.suggestNickname('reg-name')"
@@ -316,6 +309,7 @@
                                 <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
                                     <input type="password" id="reg-pass" name="password" placeholder="z. B. Birke-Tasse-Sonne-Wald-47" required
                                         autocomplete="new-password" autocapitalize="none" spellcheck="false"
+                                        @if ($errors->has('password')) aria-invalid="true" @endif
                                         class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
                                     <button type="button" data-password-toggle="reg-pass" aria-pressed="false" aria-label="Passwort anzeigen"
                                         onclick="window.PlauderStuebchen.togglePasswordVisibility('reg-pass', this)"
@@ -332,7 +326,7 @@
                             </div>
 
                             <label class="flex items-center gap-3.5 box-recessed p-4 rounded-2xl cursor-pointer">
-                                <input type="checkbox" name="remember" value="1" checked class="w-6 h-6 accent-sage shrink-0" />
+                                <input type="checkbox" name="remember" value="1" @checked(! $hasRegisterErrors || old('remember')) class="w-6 h-6 accent-sage shrink-0" />
                                 <span class="font-bold text-base text-ink">
                                     Für meinen nächsten Besuch angemeldet bleiben <span class="font-normal text-inkmuted text-sm">(empfohlen am eigenen Computer zu Hause – spart das erneute Eintippen)</span>
                                 </span>
@@ -345,8 +339,10 @@
 
                         <!-- Formular B: Login für bestehende Mitglieder -->
                         <form id="form-login" role="tabpanel" aria-labelledby="tab-auth-login"
-                            method="POST" action="{{ route('login') }}" class="hidden flex flex-col gap-5">
+                            method="POST" action="{{ route('login') }}" class="{{ $isLoginError ? '' : 'hidden ' }}flex flex-col gap-5">
                             @csrf
+                            <x-form-errors bag="login" />
+
                             <div class="bg-amberlight border-2 border-amberwarm p-4 rounded-2xl text-sm text-ink">
                                 <strong class="text-amberdark block text-base">🔑 Für bekannte Gesichter mit vorhandenem Konto</strong>
                                 <span>Trage hier einfach deinen bekannten Rufnamen und dein Passwort ein.</span>
@@ -354,8 +350,9 @@
 
                             <div>
                                 <label for="login-name" class="font-bold text-ink block mb-1.5">1. Dein Rufname im Stübchen:</label>
-                                <input type="text" id="login-name" name="name" value="{{ old('name') }}" placeholder="z. B. Gartenfreund Hans" required
+                                <input type="text" id="login-name" name="name" value="{{ $hasLoginErrors ? old('name') : '' }}" placeholder="z. B. Gartenfreund Hans" required
                                     autocomplete="username"
+                                    @if ($errors->login->has('name')) aria-invalid="true" @endif
                                     class="input-well w-full rounded-xl p-3.5 font-bold" />
                             </div>
 
@@ -364,6 +361,7 @@
                                 <div class="flex flex-col sm:flex-row gap-2 sm:gap-0">
                                     <input type="password" id="login-pass" name="password" required
                                         autocomplete="current-password" autocapitalize="none" spellcheck="false"
+                                        @if ($errors->login->has('password')) aria-invalid="true" @endif
                                         class="input-well flex-1 rounded-xl sm:rounded-l-xl sm:rounded-r-none sm:border-r-0 sm:mt-[5px] p-3.5 font-bold" />
                                     <button type="button" data-password-toggle="login-pass" aria-pressed="false" aria-label="Passwort anzeigen"
                                         onclick="window.PlauderStuebchen.togglePasswordVisibility('login-pass', this)"
@@ -374,7 +372,7 @@
                             </div>
 
                             <label class="flex items-center gap-3.5 box-recessed p-4 rounded-2xl cursor-pointer">
-                                <input type="checkbox" name="remember" value="1" checked class="w-6 h-6 accent-amberwarm shrink-0" />
+                                <input type="checkbox" name="remember" value="1" @checked(! $hasLoginErrors || old('remember')) class="w-6 h-6 accent-amberwarm shrink-0" />
                                 <span class="font-bold text-base text-ink">
                                     Für meinen nächsten Besuch angemeldet bleiben <span class="font-normal text-inkmuted text-sm">(spart beim nächsten Mal das Eintippen des Passworts)</span>
                                 </span>
@@ -464,7 +462,13 @@
 
     <!-- MODAL 4: NEUEN PLAUSCH BEGINNEN (GLOBAL AUF STARTSEITE & TISCH-SEITE) -->
     @auth
-        <div id="new-topic-modal" role="dialog" aria-modal="true" aria-labelledby="new-topic-title" class="modal-backdrop">
+        @php
+            $hasNewTopicErrors = old('form_context') === 'new_topic'
+                || (! old('_method') && old('form_context') !== 'reply' && ($errors->has('title') || $errors->has('category_id')));
+        @endphp
+        <div id="new-topic-modal" role="dialog" aria-modal="true" aria-labelledby="new-topic-title"
+            data-open-on-load="{{ $hasNewTopicErrors ? 'true' : 'false' }}"
+            class="modal-backdrop{{ $hasNewTopicErrors ? ' is-open' : '' }}">
             <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-3xl w-full p-6 sm:p-8 flex flex-col gap-5">
                 <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">
                     <h2 id="new-topic-title" class="text-2xl sm:text-3xl font-bold text-ink">
@@ -477,14 +481,21 @@
 
                 <form method="POST" action="{{ $activeCategory ? route('topics.store', $activeCategory) : route('topics.store.global') }}" class="flex flex-col gap-5">
                     @csrf
+                    <input type="hidden" name="form_context" value="new_topic" />
+                    @if ($hasNewTopicErrors)
+                        <x-form-errors />
+                    @endif
+
                     @if (! $activeCategory)
                         <div>
                             <label for="topic-table-select" class="font-bold text-ink block mb-1.5">
                                 1. An welchem der 12 Plaudertische möchtest du Platz nehmen?
                             </label>
-                            <select id="topic-table-select" name="category_id" class="input-well w-full rounded-2xl p-4 font-bold">
+                            <select id="topic-table-select" name="category_id"
+                                @if ($hasNewTopicErrors && $errors->has('category_id')) aria-invalid="true" @endif
+                                class="input-well w-full rounded-2xl p-4 font-bold">
                                 @foreach ($navCategories as $navCat)
-                                    <option value="{{ $navCat->id }}" @selected(old('category_id') == $navCat->id)>
+                                    <option value="{{ $navCat->id }}" @selected($hasNewTopicErrors && old('category_id') == $navCat->id)>
                                         Nr. {{ $navCat->sort_order }}: {{ $navCat->name }}
                                     </option>
                                 @endforeach
@@ -496,8 +507,9 @@
                         <label for="topic-heading" class="font-bold text-ink block mb-1.5">
                             {{ $activeCategory ? '1.' : '2.' }} Überschrift deines Plauschs (in das dunklere Feld tippen):
                         </label>
-                        <input type="text" id="topic-heading" name="title" value="{{ old('title') }}" required
+                        <input type="text" id="topic-heading" name="title" value="{{ $hasNewTopicErrors ? old('title') : '' }}" required
                             placeholder="z. B.: Wer kennt noch Omas Rezept für eingemachte Mirabellen?"
+                            @if ($hasNewTopicErrors && $errors->has('title')) aria-invalid="true" @endif
                             class="input-well w-full rounded-2xl p-4 font-bold" />
                     </div>
 
@@ -507,7 +519,8 @@
                         </label>
                         <textarea id="topic-body" name="body" rows="4" required
                             placeholder="Erzähle ganz in Ruhe, worüber du plaudern möchtest..."
-                            class="input-well w-full rounded-2xl p-4 font-bold">{{ old('body') }}</textarea>
+                            @if ($hasNewTopicErrors && $errors->has('body')) aria-invalid="true" @endif
+                            class="input-well w-full rounded-2xl p-4 font-bold">{{ $hasNewTopicErrors ? old('body') : '' }}</textarea>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
@@ -521,32 +534,6 @@
                 </form>
             </div>
         </div>
-
-        @if (! old('_method') && ($errors->has('title') || $errors->has('category_id') || $errors->has('body')))
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    window.PlauderStuebchen.openModal('new-topic-modal');
-                });
-            </script>
-        @endif
     @endauth
-
-    @guest
-        @if ($errors->login->any())
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    window.PlauderStuebchen.openModal('auth-modal');
-                    window.PlauderStuebchen.switchAuthTab('login');
-                });
-            </script>
-        @elseif ($errors->has('name') || $errors->has('password'))
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    window.PlauderStuebchen.openModal('auth-modal');
-                    window.PlauderStuebchen.switchAuthTab('register');
-                });
-            </script>
-        @endif
-    @endguest
 </body>
 </html>

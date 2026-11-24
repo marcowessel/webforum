@@ -178,7 +178,7 @@
                             <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
                                 @can('update', $post)
                                     <button type="button"
-                                        onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }})"
+                                        onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }}, {{ $post->id }})"
                                         class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
                                         ✏️ Geschriebenes ausbessern
                                     </button>
@@ -204,8 +204,12 @@
             <x-pagination :paginator="$posts" />
         </div>
 
+        @php
+            $hasReplyErrors = ! old('_method') && old('form_context') !== 'new_topic' && $errors->has('body');
+        @endphp
         <!-- Formular: Neue Wortmeldung verfassen -->
         <div id="schreibbereich" tabindex="-1"
+            data-scroll-to-error="{{ $hasReplyErrors ? 'true' : 'false' }}"
             class="card-elevated rounded-3xl p-6 sm:p-8 border-t-8 border-t-sage flex flex-col gap-5">
             <h2 class="text-2xl sm:text-3xl font-bold text-ink">
                 ✍️ Deine eigene Wortmeldung auf den Tisch legen
@@ -222,12 +226,18 @@
 
                 <form method="POST" action="{{ route('posts.store', $topic) }}" class="flex flex-col gap-4">
                     @csrf
+                    <input type="hidden" name="form_context" value="reply" />
+                    @if ($hasReplyErrors)
+                        <x-form-errors />
+                    @endif
+
                     <label for="reply-textarea" class="font-bold text-ink text-lg">
                         Dein Text für diesen Plausch (in das dunklere Schreibfeld tippen):
                     </label>
                     <textarea id="reply-textarea" name="body" rows="4" required
                         placeholder="Hier klicken und ganz in Ruhe deine Gedanken eintippen..."
-                        class="input-well w-full rounded-2xl p-4 font-bold leading-relaxed">{{ old('body') }}</textarea>
+                        @if ($hasReplyErrors) aria-invalid="true" @endif
+                        class="input-well w-full rounded-2xl p-4 font-bold leading-relaxed">{{ $hasReplyErrors ? old('body') : '' }}</textarea>
 
                     <div id="reply-preview-box" class="hidden bg-sagelight border-2 border-sage rounded-2xl p-5">
                         <span class="text-xs font-bold uppercase tracking-wider text-sagedark block mb-1">
@@ -264,7 +274,14 @@
 
     <!-- MODAL 5: PLAUSCHRUNDE & GESCHRIEBENES AUSBESSERN -->
     @auth
-        <div id="edit-topic-modal" role="dialog" aria-modal="true" aria-labelledby="edit-topic-modal-title" class="modal-backdrop">
+        @php
+            $hasEditTopicErrors = old('_method') === 'PATCH' && old('edit_target') === 'topic' && ($errors->has('title') || $errors->has('body'));
+            $hasEditPostErrors = old('_method') === 'PATCH' && old('edit_target') === 'post' && $errors->has('body');
+            $editPostId = $hasEditPostErrors && is_numeric(old('edit_post_id')) ? (int) old('edit_post_id') : null;
+        @endphp
+        <div id="edit-topic-modal" role="dialog" aria-modal="true" aria-labelledby="edit-topic-modal-title"
+            data-open-on-load="{{ $hasEditTopicErrors ? 'true' : 'false' }}"
+            class="modal-backdrop{{ $hasEditTopicErrors ? ' is-open' : '' }}">
             <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-3xl w-full p-6 sm:p-8 flex flex-col gap-5">
                 <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">
                     <h2 id="edit-topic-modal-title" class="text-2xl font-bold text-ink">
@@ -278,13 +295,17 @@
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="edit_target" value="topic" />
+                    @if ($hasEditTopicErrors)
+                        <x-form-errors />
+                    @endif
 
                     <div>
                         <label for="edit-topic-title" class="font-bold text-ink block mb-1.5">
                             1. Überschrift deines Plauschs:
                         </label>
                         <input type="text" id="edit-topic-title" name="title"
-                            value="{{ old('edit_target') === 'topic' ? old('title', $topic->title) : $topic->title }}" required
+                            value="{{ $hasEditTopicErrors ? old('title', $topic->title) : $topic->title }}" required
+                            @if ($hasEditTopicErrors && $errors->has('title')) aria-invalid="true" @endif
                             class="input-well w-full rounded-2xl p-4 font-bold" />
                     </div>
 
@@ -293,7 +314,8 @@
                             2. Deine einleitenden Worte an die Runde:
                         </label>
                         <textarea id="edit-topic-body" name="body" rows="5" required
-                            class="input-well w-full rounded-2xl p-4 font-bold">{{ old('edit_target') === 'topic' ? old('body', $topic->body) : $topic->body }}</textarea>
+                            @if ($hasEditTopicErrors && $errors->has('body')) aria-invalid="true" @endif
+                            class="input-well w-full rounded-2xl p-4 font-bold">{{ $hasEditTopicErrors ? old('body', $topic->body) : $topic->body }}</textarea>
                     </div>
 
                     <div class="flex flex-wrap justify-end gap-3">
@@ -304,15 +326,9 @@
             </div>
         </div>
 
-        @if (old('_method') === 'PATCH' && old('edit_target') === 'topic' && ($errors->has('title') || $errors->has('body')))
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    window.PlauderStuebchen.openModal('edit-topic-modal');
-                });
-            </script>
-        @endif
-
-        <div id="edit-post-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title" class="modal-backdrop">
+        <div id="edit-post-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title"
+            data-open-on-load="{{ $hasEditPostErrors ? 'true' : 'false' }}"
+            class="modal-backdrop{{ $hasEditPostErrors ? ' is-open' : '' }}">
             <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-5">
                 <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">
                     <h2 id="edit-modal-title" class="text-2xl font-bold text-ink">
@@ -322,11 +338,18 @@
                         ✕ Schließen
                     </button>
                 </div>
-                <form id="edit-post-form" method="POST" action="#" class="flex flex-col gap-4">
+                <form id="edit-post-form" method="POST" action="{{ $editPostId ? route('posts.update', $editPostId) : '#' }}" class="flex flex-col gap-4">
                     @csrf
                     @method('PATCH')
+                    <input type="hidden" name="edit_target" value="post" />
+                    <input type="hidden" id="edit-post-id" name="edit_post_id" value="{{ $hasEditPostErrors ? old('edit_post_id') : '' }}" />
+                    @if ($hasEditPostErrors)
+                        <x-form-errors />
+                    @endif
                     <label for="edit-post-textarea" class="sr-only">Wortmeldung ausbessern</label>
-                    <textarea id="edit-post-textarea" name="body" rows="4" required class="input-well w-full rounded-2xl p-4 font-bold"></textarea>
+                    <textarea id="edit-post-textarea" name="body" rows="4" required
+                        @if ($hasEditPostErrors) aria-invalid="true" @endif
+                        class="input-well w-full rounded-2xl p-4 font-bold">{{ $hasEditPostErrors ? old('body') : '' }}</textarea>
                     <div class="flex justify-end gap-3">
                         <button type="button" onclick="window.PlauderStuebchen.closeAllModals()" class="btn-3d btn-3d-light px-5 py-3 rounded-xl font-bold">Abbrechen</button>
                         <button type="submit" class="btn-3d btn-3d-sage px-6 py-3 rounded-xl font-bold">💾 Änderung speichern</button>

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -37,6 +38,18 @@ class AuthController extends Controller
     public function login(LoginRequest $request): RedirectResponse
     {
         $inputName = $request->string('name')->trim()->toString();
+        $throttleKey = Str::lower($inputName).'|'.($request->ip() ?? 'unknown');
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()
+                ->withErrors([
+                    'name' => "🛡️ Kleine Sicherheitspause ({$seconds} Sekunden): Das Passwort hat fünfmal nicht gestimmt. Zum Schutz deines Kontos warte bitte kurz, bevor du es noch einmal in Ruhe probierst.",
+                ], 'login')
+                ->withInput($request->only('name'));
+        }
+
         $matchedUser = User::query()
             ->whereRaw('LOWER(name) = ?', [Str::lower($inputName)])
             ->first();
@@ -47,6 +60,8 @@ class AuthController extends Controller
         ];
 
         if (! Auth::attempt($credentials, remember: $request->boolean('remember', true))) {
+            RateLimiter::hit($throttleKey, 60);
+
             // Route credential errors into the `login` bag so the modal reopens on the login tab
             // without colliding with registration field errors.
             return back()
@@ -54,6 +69,7 @@ class AuthController extends Controller
                 ->withInput($request->only('name'));
         }
 
+        RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
         $name = Auth::user()->name;

@@ -570,6 +570,12 @@
         box-shadow: inset 0 2px 4px rgba(24, 20, 17, 0.06), 0 0 0 4px rgba(180, 83, 9, 0.25);
     }
 
+    .input-well[aria-invalid="true"] {
+        border-color: var(--color-terracotta);
+        background-color: var(--color-terracottalight);
+        box-shadow: inset 0 2px 4px rgba(154, 52, 18, 0.12), 0 0 0 2px rgba(154, 52, 18, 0.2);
+    }
+
     .input-on-dark {
         background-color: var(--color-parchment);
         color: var(--color-ink);

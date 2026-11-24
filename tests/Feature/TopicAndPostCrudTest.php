@@ -116,3 +116,47 @@ it('forbids regular members from updating their own archived topic', function ()
 
     expect($topic->fresh()->title)->toBe('Archivtitel');
 });
+
+it('renders reply validation errors inside the reply box instead of opening the new topic modal', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->followingRedirects()
+        ->from(route('topics.show', $topic))
+        ->post(route('posts.store', $topic), [
+            'form_context' => 'reply',
+            'body' => 'a',
+        ]);
+
+    $response->assertSuccessful()
+        ->assertSee('Deine Wortmeldung sollte mindestens 3 Zeichen lang sein.')
+        ->assertSee('data-scroll-to-error="true"', false);
+
+    $html = $response->getContent();
+    $modalStart = strpos($html, 'id="new-topic-modal"');
+    $modalTagEnd = strpos($html, '>', $modalStart);
+    $modalOpenTag = substr($html, $modalStart, $modalTagEnd - $modalStart);
+
+    expect($modalOpenTag)->toContain('data-open-on-load="false"')
+        ->and($modalOpenTag)->not->toContain('is-open');
+});
+
+it('renders new topic validation errors inside the new topic modal', function (): void {
+    $user = User::factory()->create();
+    $category = Category::factory()->create();
+
+    $response = $this->actingAs($user)
+        ->followingRedirects()
+        ->from(route('tables.show', $category))
+        ->post(route('topics.store', $category), [
+            'form_context' => 'new_topic',
+            'title' => 'Hi',
+            'body' => 'Kurz',
+        ]);
+
+    $response->assertSuccessful()
+        ->assertSee('Die Überschrift sollte mindestens 5 Zeichen lang sein.')
+        ->assertSee('Dein Beitrag sollte mindestens 10 Zeichen lang sein.')
+        ->assertSee('data-open-on-load="true"', false);
+});

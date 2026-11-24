@@ -16,7 +16,9 @@ Route::get('/tische/{category}', [CategoryController::class, 'show'])->name('tab
 Route::get('/plausch/{topic}', [TopicController::class, 'show'])->name('topics.show');
 
 Route::middleware('guest')->group(function (): void {
-    Route::post('/beitreten', [AuthController::class, 'register'])->name('register');
+    Route::post('/beitreten', [AuthController::class, 'register'])
+        ->middleware('throttle:register')
+        ->name('register');
     Route::post('/eintreten', [AuthController::class, 'login'])->name('login');
 });
 
