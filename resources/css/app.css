@@ -48,19 +48,20 @@
 }
 
 @layer base {
+
     /* ==========================================================================
-       1. GRÖSSERE STANDARD-TYPOGRAFIE & SKALIERUNG (21px -> 24px -> 28px)
+       1. GRÖSSERE STANDARD-TYPOGRAFIE & SKALIERUNG (1.3125rem -> 1.5rem -> 1.75rem)
        ========================================================================== */
     html.font-scale-normal {
-        font-size: 21px;
+        font-size: 1.3125rem;
     }
 
     html.font-scale-large {
-        font-size: 24px;
+        font-size: 1.5rem;
     }
 
     html.font-scale-xlarge {
-        font-size: 28px;
+        font-size: 1.75rem;
     }
 
     body {
@@ -148,6 +149,7 @@
     }
 
     @-moz-document url-prefix() {
+
         html,
         * {
             scrollbar-width: auto;
@@ -614,20 +616,16 @@
         position: relative;
         border-radius: 1.3rem 1.3rem 0 0;
         background-image:
-            repeating-linear-gradient(
-                45deg,
+            repeating-linear-gradient(45deg,
                 rgba(255, 253, 249, 0.05) 0px,
                 rgba(255, 253, 249, 0.05) 6px,
                 transparent 6px,
-                transparent 12px
-            ),
-            repeating-linear-gradient(
-                -45deg,
+                transparent 12px),
+            repeating-linear-gradient(-45deg,
                 rgba(24, 20, 17, 0.05) 0px,
                 rgba(24, 20, 17, 0.05) 6px,
                 transparent 6px,
-                transparent 12px
-            );
+                transparent 12px);
         border-bottom: 4px solid rgba(24, 20, 17, 0.25);
         box-shadow: 0 4px 10px rgba(24, 20, 17, 0.12);
     }
