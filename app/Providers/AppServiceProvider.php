@@ -33,6 +33,26 @@ class AppServiceProvider extends ServiceProvider
                 });
         });
 
+        RateLimiter::for('create-topic', function (Request $request): Limit {
+            return Limit::perMinutes(10, 5)
+                ->by((string) ($request->user()?->id ?? $request->ip() ?? 'unknown'))
+                ->response(function () {
+                    return back()
+                        ->withErrors(['title' => '🛡️ Kurze Verschnaufpause: Du hast gerade mehrere neue Plauschrunden kurz hintereinander eröffnet. Bitte warte ein paar Minuten, bevor du die nächste Runde startest.'])
+                        ->withInput();
+                });
+        });
+
+        RateLimiter::for('create-post', function (Request $request): Limit {
+            return Limit::perMinute(10)
+                ->by((string) ($request->user()?->id ?? $request->ip() ?? 'unknown'))
+                ->response(function () {
+                    return back()
+                        ->withErrors(['body' => '🛡️ Kurze Verschnaufpause: Du hast gerade sehr viele Wortmeldungen direkt hintereinander abgeschickt. Warte bitte eine Minute, bevor du weiterschreibst.'])
+                        ->withInput();
+                });
+        });
+
         // Share ordered table links for the global header navigation without repeating
         // the query in every controller; guard preserves explicit view overrides.
         View::composer('components.layouts.app', function (BladeView $view): void {

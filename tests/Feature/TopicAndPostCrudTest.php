@@ -117,6 +117,42 @@ it('forbids regular members from updating their own archived topic', function ()
     expect($topic->fresh()->title)->toBe('Archivtitel');
 });
 
+it('rate limits creating too many topics in quick succession', function (): void {
+    $user = User::factory()->create();
+    $category = Category::factory()->create();
+
+    for ($i = 1; $i <= 5; $i++) {
+        $this->actingAs($user)->post(route('topics.store', $category), [
+            'title' => "Plausch Nummer {$i}",
+            'body' => 'Ausreichend langer Einleitungstext für die Runde.',
+        ])->assertRedirect();
+    }
+
+    $this->actingAs($user)->post(route('topics.store', $category), [
+        'title' => 'Sechster Plausch zu schnell',
+        'body' => 'Ausreichend langer Einleitungstext für die Runde.',
+    ])->assertSessionHasErrors('title');
+
+    expect(Topic::query()->count())->toBe(5);
+});
+
+it('rate limits creating too many posts in one minute', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create();
+
+    for ($i = 1; $i <= 10; $i++) {
+        $this->actingAs($user)->post(route('posts.store', $topic), [
+            'body' => "Wortmeldung Nummer {$i}",
+        ])->assertRedirect();
+    }
+
+    $this->actingAs($user)->post(route('posts.store', $topic), [
+        'body' => 'Elfte Wortmeldung zu schnell',
+    ])->assertSessionHasErrors('body');
+
+    expect(Post::query()->count())->toBe(10);
+});
+
 it('renders reply validation errors inside the reply box instead of opening the new topic modal', function (): void {
     $user = User::factory()->create();
     $topic = Topic::factory()->create();

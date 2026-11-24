@@ -25,13 +25,19 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/verabschieden', [AuthController::class, 'logout'])->name('logout');
 
-    Route::post('/plausch', [TopicController::class, 'store'])->name('topics.store.global');
-    Route::post('/tische/{category}/plausch', [TopicController::class, 'store'])->name('topics.store');
+    Route::post('/plausch', [TopicController::class, 'store'])
+        ->middleware('throttle:create-topic')
+        ->name('topics.store.global');
+    Route::post('/tische/{category}/plausch', [TopicController::class, 'store'])
+        ->middleware('throttle:create-topic')
+        ->name('topics.store');
     Route::patch('/plausch/{topic}', [TopicController::class, 'update'])->name('topics.update');
     Route::delete('/plausch/{topic}', [TopicController::class, 'destroy'])->name('topics.destroy');
     Route::post('/plausch/{topic}/wertschatzen', TopicVoteController::class)->name('topics.vote');
 
-    Route::post('/plausch/{topic}/wortmeldung', [PostController::class, 'store'])->name('posts.store');
+    Route::post('/plausch/{topic}/wortmeldung', [PostController::class, 'store'])
+        ->middleware('throttle:create-post')
+        ->name('posts.store');
     Route::patch('/wortmeldung/{post}', [PostController::class, 'update'])->name('posts.update');
     Route::delete('/wortmeldung/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
     Route::post('/wortmeldung/{post}/wertschatzen', PostVoteController::class)->name('posts.vote');
