@@ -6,11 +6,14 @@ use App\Actions\ToggleTopicVoteAction;
 use App\Http\Requests\Forum\VotePostRequest;
 use App\Models\Topic;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 
 class TopicVoteController extends Controller
 {
     public function __invoke(VotePostRequest $request, Topic $topic, ToggleTopicVoteAction $action): RedirectResponse
     {
+        Gate::authorize('vote', $topic);
+
         $value = $request->integer('value');
         $outcome = $action->execute($topic, $request->user(), $value);
 

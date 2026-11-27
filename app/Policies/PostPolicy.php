@@ -31,4 +31,9 @@ class PostPolicy
 
         return $post->user_id === $user->id && ! $post->topic->is_locked;
     }
+
+    public function vote(User $user, Post $post): bool
+    {
+        return ! $post->topic->is_locked;
+    }
 }

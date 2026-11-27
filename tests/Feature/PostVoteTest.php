@@ -72,3 +72,21 @@ it('rejects invalid vote values and redirects guests attempting to vote', functi
     expect($topic->fresh()->score)->toBe(5)
         ->and($post->fresh()->score)->toBe(2);
 });
+
+it('forbids voting on archived topics and replies in the Erinnerungsalbum', function (): void {
+    $member = User::factory()->create();
+    $admin = User::factory()->admin()->create();
+    $topic = Topic::factory()->locked()->create(['score' => 10]);
+    $post = Post::factory()->create(['topic_id' => $topic->id, 'score' => 4, 'helpful_count' => 4]);
+
+    $this->actingAs($member)
+        ->post(route('topics.vote', $topic), ['value' => 1])
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->post(route('posts.vote', $post), ['value' => -1])
+        ->assertForbidden();
+
+    expect($topic->fresh()->score)->toBe(10)
+        ->and($post->fresh()->score)->toBe(4);
+});

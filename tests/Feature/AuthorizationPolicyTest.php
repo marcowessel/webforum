@@ -134,7 +134,11 @@ it('enforces the TopicPolicy permission matrix across roles and lock states', fu
     'moderator delete locked' => [UserRole::Moderator, false, true, 'delete', true],
     'member reply open' => [UserRole::User, false, false, 'reply', true],
     'member reply locked' => [UserRole::User, false, true, 'reply', false],
-    'moderator reply locked' => [UserRole::Moderator, false, true, 'reply', true],
+    'moderator reply locked' => [UserRole::Moderator, false, true, 'reply', false],
+    'admin reply locked' => [UserRole::Admin, false, true, 'reply', false],
+    'member vote open' => [UserRole::User, false, false, 'vote', true],
+    'member vote locked' => [UserRole::User, false, true, 'vote', false],
+    'admin vote locked' => [UserRole::Admin, false, true, 'vote', false],
 ]);
 
 it('enforces PostPolicy lock and ownership rules across roles', function (
@@ -161,6 +165,9 @@ it('enforces PostPolicy lock and ownership rules across roles', function (
     'author delete locked post' => [UserRole::User, true, true, 'delete', false],
     'moderator update locked post' => [UserRole::Moderator, false, true, 'update', true],
     'admin delete locked post' => [UserRole::Admin, false, true, 'delete', true],
+    'member vote open post' => [UserRole::User, false, false, 'vote', true],
+    'member vote locked post' => [UserRole::User, false, true, 'vote', false],
+    'admin vote locked post' => [UserRole::Admin, false, true, 'vote', false],
 ]);
 
 it('allows moderators to toggle Herzensplausch on open topics and forbids regular members', function (): void {

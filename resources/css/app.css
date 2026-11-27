@@ -260,12 +260,21 @@
         cursor: pointer;
     }
 
-    .btn-3d:hover {
+    .btn-3d:not(:disabled):hover {
         transform: translateY(2px);
     }
 
-    .btn-3d:active {
+    .btn-3d:not(:disabled):active {
         transform: translateY(5px);
+    }
+
+    .btn-3d:disabled {
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-3d:disabled>span {
+        opacity: 0.72;
     }
 
     .btn-3d-light {
@@ -275,15 +284,22 @@
         box-shadow: 0 5px 0 #7C654B, 0 8px 14px -3px rgba(24, 20, 17, 0.18);
     }
 
-    .btn-3d-light:hover {
+    .btn-3d-light:not(:disabled):hover {
         background-color: #E2D0B8;
         border-color: #68533C;
         box-shadow: 0 3px 0 #68533C, 0 4px 8px -2px rgba(24, 20, 17, 0.16);
     }
 
-    .btn-3d-light:active {
+    .btn-3d-light:not(:disabled):active {
         background-color: var(--color-canvas);
         box-shadow: 0 0 0 #68533C, 0 1px 2px rgba(24, 20, 17, 0.1);
+    }
+
+    .btn-3d-light:disabled {
+        background-color: #EBE1D2;
+        color: #7A6B5B;
+        border-color: #9E8C76;
+        box-shadow: 0 5px 0 #9E8C76;
     }
 
     .btn-3d-amber {
@@ -293,13 +309,13 @@
         box-shadow: 0 5px 0 #6B2F04, 0 8px 16px -3px rgba(120, 53, 15, 0.35);
     }
 
-    .btn-3d-amber:hover {
+    .btn-3d-amber:not(:disabled):hover {
         background-color: #9A4406;
         border-color: #572502;
         box-shadow: 0 3px 0 #572502, 0 4px 10px -2px rgba(120, 53, 15, 0.3);
     }
 
-    .btn-3d-amber:active {
+    .btn-3d-amber:not(:disabled):active {
         background-color: var(--color-amberdark);
         box-shadow: 0 0 0 #572502, 0 1px 2px rgba(24, 20, 17, 0.2);
     }
@@ -311,15 +327,22 @@
         box-shadow: 0 5px 0 #123522, 0 8px 16px -3px rgba(20, 61, 40, 0.32);
     }
 
-    .btn-3d-sage:hover {
+    .btn-3d-sage:not(:disabled):hover {
         background-color: #1D4F35;
         border-color: #0D291A;
         box-shadow: 0 3px 0 #0D291A, 0 4px 10px -2px rgba(20, 61, 40, 0.28);
     }
 
-    .btn-3d-sage:active {
+    .btn-3d-sage:not(:disabled):active {
         background-color: var(--color-sagedark);
         box-shadow: 0 0 0 #0D291A, 0 1px 2px rgba(24, 20, 17, 0.2);
+    }
+
+    .btn-3d-sage:disabled {
+        background-color: #5C856F;
+        color: #F4EFE6;
+        border-color: #466856;
+        box-shadow: 0 5px 0 #466856;
     }
 
     .btn-3d-terracotta {
@@ -329,15 +352,22 @@
         box-shadow: 0 5px 0 #571905, 0 8px 16px -3px rgba(154, 52, 18, 0.32);
     }
 
-    .btn-3d-terracotta:hover {
+    .btn-3d-terracotta:not(:disabled):hover {
         background-color: #7D260A;
         border-color: #431203;
         box-shadow: 0 3px 0 #431203, 0 4px 10px -2px rgba(154, 52, 18, 0.28);
     }
 
-    .btn-3d-terracotta:active {
+    .btn-3d-terracotta:not(:disabled):active {
         background-color: var(--color-terracottadark);
         box-shadow: 0 0 0 #431203, 0 1px 2px rgba(24, 20, 17, 0.2);
+    }
+
+    .btn-3d-terracotta:disabled {
+        background-color: #B26A52;
+        color: #F4EFE6;
+        border-color: #8E513D;
+        box-shadow: 0 5px 0 #8E513D;
     }
 
     /* ==========================================================================
@@ -509,7 +539,7 @@
         color: var(--color-terracottadark);
     }
 
-    #opening-post-actions > .vote-horizontal-capsule {
+    #opening-post-actions>.vote-horizontal-capsule {
         align-self: flex-start;
     }
 
@@ -864,7 +894,7 @@
         transform: translateY(calc(-50% + var(--hint-shift-y))) translateX(0);
     }
 
-    html.js-hint-portal .hint-wrapper > .hint-bubble {
+    html.js-hint-portal .hint-wrapper>.hint-bubble {
         display: none !important;
     }
 

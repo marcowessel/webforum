@@ -21,7 +21,12 @@ class TopicPolicy
 
     public function reply(User $user, Topic $topic): bool
     {
-        return ! $topic->is_locked || $user->isStaff();
+        return ! $topic->is_locked;
+    }
+
+    public function vote(User $user, Topic $topic): bool
+    {
+        return ! $topic->is_locked;
     }
 
     public function update(User $user, Topic $topic): bool
