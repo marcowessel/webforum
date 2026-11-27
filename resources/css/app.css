@@ -273,7 +273,7 @@
         transform: none;
     }
 
-    .btn-3d:disabled > span {
+    .btn-3d:disabled>span {
         opacity: 0.72;
     }
 
@@ -539,7 +539,7 @@
         color: var(--color-terracottadark);
     }
 
-    #opening-post-actions > .vote-horizontal-capsule {
+    #opening-post-actions>.vote-horizontal-capsule {
         align-self: flex-start;
     }
 
@@ -894,7 +894,7 @@
         transform: translateY(calc(-50% + var(--hint-shift-y))) translateX(0);
     }
 
-    html.js-hint-portal .hint-wrapper > .hint-bubble {
+    html.js-hint-portal .hint-wrapper>.hint-bubble {
         display: none !important;
     }
 
@@ -994,6 +994,11 @@
 
     .modal-backdrop.is-open .modal-panel {
         transform: translateY(0) scale(1);
+    }
+
+    .sort-dropdown-menu {
+        border-color: var(--color-borderdark);
+        box-shadow: 0 18px 34px -6px rgba(24, 20, 17, 0.34), 0 6px 14px -3px rgba(42, 28, 14, 0.2) !important;
     }
 
     .card-herzensplausch {

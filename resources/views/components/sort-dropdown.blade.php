@@ -21,7 +21,7 @@
             </button>
         </x-hint-bubble>
         <ul role="listbox"
-            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-full w-max rounded-xl border-2 border-borderwarm bg-[#F4E9D8] shadow-xl p-1.5 flex flex-col gap-1 z-30">
+            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-full w-max rounded-xl border-2 bg-[#F4E9D8] p-1.5 flex flex-col gap-1 z-30">
             @foreach ($sortLabels as $sortKey => $sortLabel)
                 <li>
                     <x-hint-bubble position="left" class="w-full" :text="$sortDescriptions[$sortKey] ?? ''">

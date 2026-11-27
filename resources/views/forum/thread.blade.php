@@ -69,7 +69,7 @@
                             </x-hint-bubble>
 
                             <div role="menu"
-                                class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[260px] w-max max-w-[90vw] rounded-xl border-2 border-borderwarm bg-[#F4E9D8] text-ink shadow-xl p-2 flex flex-col gap-1 z-30">
+                                class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[260px] w-max max-w-[90vw] rounded-xl border-2 bg-[#F4E9D8] text-ink p-2 flex flex-col gap-1 z-30">
                                 @if ($canUpdateTopic)
                                     <button type="button" role="menuitem"
                                         onclick="window.PlauderStuebchen.openEditTopicModal('{{ route('topics.update', $topic) }}', {{ \Illuminate\Support\Js::from($topic->title) }}, {{ \Illuminate\Support\Js::from($topic->body) }})"
@@ -259,7 +259,7 @@
                                         </x-hint-bubble>
 
                                         <div role="menu"
-                                            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[250px] w-max max-w-[90vw] rounded-xl border-2 border-borderwarm bg-[#F4E9D8] text-ink shadow-xl p-2 flex flex-col gap-1 z-30">
+                                            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[250px] w-max max-w-[90vw] rounded-xl border-2 bg-[#F4E9D8] text-ink p-2 flex flex-col gap-1 z-30">
                                             @if ($canUpdatePost)
                                                 <button type="button" role="menuitem"
                                                     onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }}, {{ $post->id }})"

@@ -55,9 +55,9 @@
                             </button>
                         </x-hint-bubble>
                         <div role="menu"
-                            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[220px] w-max rounded-xl border-2 border-borderwarm bg-[#F4E9D8] shadow-xl p-2 flex flex-col gap-1.5 z-30">
-                            <div class="px-3 py-2 text-xs text-inkmuted border-b border-borderwarm/50">
-                                Schön, dass du da bist, <strong class="text-ink block text-sm">{{ auth()->user()->name }}</strong>
+                            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[220px] w-max rounded-xl border-2 bg-[#F4E9D8] p-2 flex flex-col gap-1.5 z-30">
+                            <div class="px-3 py-2 text-sm text-inkmuted border-b border-borderwarm/50">
+                                Schön, dass du da bist, <strong class="text-ink block">{{ auth()->user()->name }}</strong>
                             </div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
