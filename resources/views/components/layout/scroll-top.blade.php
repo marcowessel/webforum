@@ -1,7 +1,7 @@
 <!-- SCHWEBENDER „NACH OBEN“-BUTTON UNTEN RECHTS -->
 <div id="scroll-top-wrapper"
     class="fixed bottom-5 right-5 z-40 transition-all duration-200 opacity-0 translate-y-3 pointer-events-none">
-    <div class="hint-wrapper">
+    <x-hint-bubble position="top" text="Bringt dich mit einem Klick wieder ganz nach oben an den Anfang der Seite.">
         <button id="scroll-top-btn" type="button" onclick="window.PlauderStuebchen.scrollToTop()" tabindex="-1" aria-hidden="true"
             aria-label="Nach oben zum Seitenanfang scrollen"
             class="btn-3d btn-3d-amber px-5 py-3 min-h-[54px] rounded-2xl font-bold flex items-center gap-2.5 text-base whitespace-nowrap">
@@ -10,8 +10,5 @@
             </svg>
             <span>Nach oben</span>
         </button>
-        <div class="hint-bubble" style="left: auto; right: 0; transform: translateY(4px);" role="tooltip">
-            Bringt dich mit einem Klick wieder ganz nach oben an den Anfang der Seite.
-        </div>
-    </div>
+    </x-hint-bubble>
 </div>

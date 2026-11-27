@@ -390,6 +390,149 @@ window.PlauderStuebchen = {
     },
 };
 
+let hintPortalEl = null;
+let activeHintWrapper = null;
+
+function ensureHintPortal() {
+    if (hintPortalEl) {
+        return hintPortalEl;
+    }
+
+    hintPortalEl = document.createElement('div');
+    hintPortalEl.id = 'hint-portal';
+    hintPortalEl.className = 'hint-portal';
+    hintPortalEl.setAttribute('role', 'tooltip');
+    hintPortalEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(hintPortalEl);
+    document.documentElement.classList.add('js-hint-portal');
+
+    return hintPortalEl;
+}
+
+function hideHintPortal() {
+    activeHintWrapper = null;
+    if (!hintPortalEl) {
+        return;
+    }
+    hintPortalEl.classList.remove('is-visible');
+    hintPortalEl.setAttribute('aria-hidden', 'true');
+}
+
+function positionHintBubble(wrapper) {
+    if (!wrapper || document.body.classList.contains('modal-open') || document.body.classList.contains('hide-tooltips')) {
+        hideHintPortal();
+        return;
+    }
+
+    const sourceBubble = wrapper.querySelector(':scope > .hint-bubble');
+    const text = sourceBubble?.textContent?.trim();
+    if (!text) {
+        hideHintPortal();
+        return;
+    }
+
+    const portal = ensureHintPortal();
+    activeHintWrapper = wrapper;
+    portal.textContent = text;
+
+    const preferred = wrapper.dataset.hintPosition
+        || (wrapper.classList.contains('hint-bottom') ? 'bottom'
+            : wrapper.classList.contains('hint-left') ? 'left'
+                : wrapper.classList.contains('hint-right') ? 'right' : 'top');
+
+    const rect = wrapper.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Hide if the trigger element has scrolled completely out of the viewport.
+    if (rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw) {
+        hideHintPortal();
+        return;
+    }
+
+    const bubbleW = portal.offsetWidth;
+    const bubbleH = portal.offsetHeight;
+    const gap = 12;
+    const margin = 12;
+
+    const spaceTop = rect.top - margin;
+    const spaceBottom = vh - rect.bottom - margin;
+    const spaceLeft = rect.left - margin;
+    const spaceRight = vw - rect.right - margin;
+
+    let resolved = preferred;
+
+    if (preferred === 'top') {
+        if (spaceTop < bubbleH + gap && spaceBottom > spaceTop) {
+            resolved = 'bottom';
+        }
+    } else if (preferred === 'bottom') {
+        if (spaceBottom < bubbleH + gap && spaceTop > spaceBottom) {
+            resolved = 'top';
+        }
+    } else if (preferred === 'left') {
+        if (spaceLeft < bubbleW + gap) {
+            if (spaceRight >= bubbleW + gap) {
+                resolved = 'right';
+            } else {
+                resolved = spaceTop >= spaceBottom ? 'top' : 'bottom';
+            }
+        }
+    } else if (preferred === 'right') {
+        if (spaceRight < bubbleW + gap) {
+            if (spaceLeft >= bubbleW + gap) {
+                resolved = 'left';
+            } else {
+                resolved = spaceTop >= spaceBottom ? 'top' : 'bottom';
+            }
+        }
+    }
+
+    let left = 0;
+    let top = 0;
+
+    if (resolved === 'top') {
+        left = rect.left + (rect.width - bubbleW) / 2;
+        top = rect.top - bubbleH - gap;
+    } else if (resolved === 'bottom') {
+        left = rect.left + (rect.width - bubbleW) / 2;
+        top = rect.bottom + gap;
+    } else if (resolved === 'left') {
+        left = rect.left - bubbleW - gap;
+        top = rect.top + (rect.height - bubbleH) / 2;
+    } else {
+        left = rect.right + gap;
+        top = rect.top + (rect.height - bubbleH) / 2;
+    }
+
+    left = Math.min(Math.max(margin, left), Math.max(margin, vw - margin - bubbleW));
+    top = Math.min(Math.max(margin, top), Math.max(margin, vh - margin - bubbleH));
+
+    portal.classList.remove('hint-portal-top', 'hint-portal-bottom', 'hint-portal-left', 'hint-portal-right');
+    portal.classList.add(`hint-portal-${resolved}`);
+    portal.style.left = `${Math.round(left)}px`;
+    portal.style.top = `${Math.round(top)}px`;
+
+    if (resolved === 'top' || resolved === 'bottom') {
+        const triggerCenterX = rect.left + rect.width / 2;
+        const arrowX = Math.min(Math.max(18, triggerCenterX - left), Math.max(18, bubbleW - 18));
+        portal.style.setProperty('--hint-arrow-offset', `${Math.round(arrowX)}px`);
+    } else {
+        const triggerCenterY = rect.top + rect.height / 2;
+        const arrowY = Math.min(Math.max(18, triggerCenterY - top), Math.max(18, bubbleH - 18));
+        portal.style.setProperty('--hint-arrow-offset', `${Math.round(arrowY)}px`);
+    }
+
+    portal.classList.add('is-visible');
+    portal.setAttribute('aria-hidden', 'false');
+}
+
+function repositionActiveHintBubbles() {
+    if (activeHintWrapper && document.body.contains(activeHintWrapper)) {
+        positionHintBubble(activeHintWrapper);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const savedScale = localStorage.getItem('stuebchen_font_scale') || 'normal';
     applyFontScale(savedScale, false);
@@ -436,8 +579,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    ensureHintPortal();
+
+    document.addEventListener('pointerenter', (event) => {
+        if (event.target instanceof Element && event.target.classList.contains('hint-wrapper')) {
+            positionHintBubble(event.target);
+        }
+    }, true);
+
+    document.addEventListener('pointerleave', (event) => {
+        if (event.target instanceof Element && event.target === activeHintWrapper) {
+            hideHintPortal();
+        }
+    }, true);
+
+    document.addEventListener('focusin', (event) => {
+        const wrapper = event.target instanceof Element ? event.target.closest('.hint-wrapper') : null;
+        if (wrapper) {
+            positionHintBubble(wrapper);
+        } else if (activeHintWrapper) {
+            hideHintPortal();
+        }
+    });
+
+    document.addEventListener('focusout', (event) => {
+        if (event.target instanceof Element && activeHintWrapper && activeHintWrapper.contains(event.target)) {
+            const nextFocused = event.relatedTarget instanceof Element ? event.relatedTarget.closest('.hint-wrapper') : null;
+            if (nextFocused !== activeHintWrapper) {
+                hideHintPortal();
+            }
+        }
+    });
+
+    window.addEventListener('scroll', repositionActiveHintBubbles, { passive: true });
+    window.addEventListener('resize', repositionActiveHintBubbles, { passive: true });
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
+            hideHintPortal();
             closeAllModals();
             closeAllSortDropdowns();
             return;

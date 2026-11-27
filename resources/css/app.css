@@ -766,12 +766,14 @@
     }
 
     .hint-bubble {
+        --hint-shift-x: 0px;
+        --hint-shift-y: 0px;
         visibility: hidden;
         opacity: 0;
         position: absolute;
         bottom: calc(100% + 12px);
         left: 50%;
-        transform: translateX(-50%) translateY(4px);
+        transform: translateX(calc(-50% + var(--hint-shift-x))) translateY(4px);
         width: max-content;
         max-width: min(330px, 85vw);
         background-color: var(--color-ink);
@@ -793,7 +795,7 @@
         content: "";
         position: absolute;
         top: 100%;
-        left: 50%;
+        left: clamp(18px, calc(50% - var(--hint-shift-x)), calc(100% - 18px));
         margin-left: -8px;
         border-width: 8px;
         border-style: solid;
@@ -803,7 +805,7 @@
     .hint-wrapper.hint-bottom .hint-bubble {
         bottom: auto;
         top: calc(100% + 12px);
-        transform: translateX(-50%) translateY(-4px);
+        transform: translateX(calc(-50% + var(--hint-shift-x))) translateY(-4px);
     }
 
     .hint-wrapper.hint-bottom .hint-bubble::after {
@@ -817,11 +819,11 @@
         top: 50%;
         left: calc(100% + 12px);
         max-width: min(280px, 60vw);
-        transform: translateY(-50%) translateX(-4px);
+        transform: translateY(calc(-50% + var(--hint-shift-y))) translateX(-4px);
     }
 
     .hint-wrapper.hint-right .hint-bubble::after {
-        top: 50%;
+        top: clamp(18px, calc(50% - var(--hint-shift-y)), calc(100% - 18px));
         left: auto;
         right: 100%;
         margin-left: 0;
@@ -835,11 +837,11 @@
         left: auto;
         right: calc(100% + 12px);
         max-width: min(290px, 60vw);
-        transform: translateY(-50%) translateX(4px);
+        transform: translateY(calc(-50% + var(--hint-shift-y))) translateX(4px);
     }
 
     .hint-wrapper.hint-left .hint-bubble::after {
-        top: 50%;
+        top: clamp(18px, calc(50% - var(--hint-shift-y)), calc(100% - 18px));
         left: 100%;
         margin-left: 0;
         margin-top: -8px;
@@ -850,7 +852,7 @@
     body:not(.modal-open):not(.hide-tooltips) .hint-wrapper:focus-within .hint-bubble {
         visibility: visible;
         opacity: 1;
-        transform: translateX(-50%) translateY(0);
+        transform: translateX(calc(-50% + var(--hint-shift-x))) translateY(0);
     }
 
     body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-right:hover .hint-bubble,
@@ -859,7 +861,75 @@
     body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-left:focus-within .hint-bubble {
         visibility: visible;
         opacity: 1;
-        transform: translateY(-50%) translateX(0);
+        transform: translateY(calc(-50% + var(--hint-shift-y))) translateX(0);
+    }
+
+    html.js-hint-portal .hint-wrapper > .hint-bubble {
+        display: none !important;
+    }
+
+    .hint-portal {
+        --hint-arrow-offset: 50%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        visibility: hidden;
+        opacity: 0;
+        width: max-content;
+        max-width: min(330px, calc(100vw - 24px));
+        background-color: var(--color-ink);
+        color: var(--color-parchment);
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.82rem;
+        line-height: 1.48;
+        font-weight: 400;
+        box-shadow: 0 12px 28px -5px rgba(24, 20, 17, 0.45);
+        border: 2px solid var(--color-amberwarm);
+        z-index: 70;
+        pointer-events: none;
+        transition: opacity 0.14s ease, visibility 0.14s ease;
+        text-align: left;
+    }
+
+    .hint-portal.is-visible {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .hint-portal::after {
+        content: "";
+        position: absolute;
+        border-width: 8px;
+        border-style: solid;
+    }
+
+    .hint-portal.hint-portal-top::after {
+        top: 100%;
+        left: var(--hint-arrow-offset);
+        margin-left: -8px;
+        border-color: var(--color-ink) transparent transparent transparent;
+    }
+
+    .hint-portal.hint-portal-bottom::after {
+        bottom: 100%;
+        left: var(--hint-arrow-offset);
+        margin-left: -8px;
+        border-color: transparent transparent var(--color-ink) transparent;
+    }
+
+    .hint-portal.hint-portal-left::after {
+        left: 100%;
+        top: var(--hint-arrow-offset);
+        margin-top: -8px;
+        border-color: transparent transparent transparent var(--color-ink);
+    }
+
+    .hint-portal.hint-portal-right::after {
+        right: 100%;
+        top: var(--hint-arrow-offset);
+        margin-top: -8px;
+        border-color: transparent var(--color-ink) transparent transparent;
     }
 
     .modal-backdrop {
