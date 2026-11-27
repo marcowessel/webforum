@@ -81,8 +81,8 @@ it('searches topics across all tables by keyword and shows short table tags and 
         ->assertSee('#4')
         ->assertSee('Kochen & Backen')
         ->assertDontSee('Rezeptbüchlein & Küchenduft')
-        ->assertSee('✨ Nach Wertschätzung')
-        ->assertSee('⚖️ Geteilte Meinungen')
+        ->assertSee('☕ Nach Wertschätzung')
+        ->assertSee('🪑 Nach Gegenstimmen')
         ->assertSee($matching->title)
         ->assertDontSee($other->title);
 });
@@ -103,9 +103,14 @@ it('displays the short table tag instead of the full table name in thread view',
 });
 
 it('sorts search results using the same sort options as table views while preserving the query', function (): void {
-    $lowScoreNewest = Topic::factory()->create([
+    $negativeScoreMiddle = Topic::factory()->create([
+        'title' => 'Kuchen ohne Zucker',
+        'score' => -3,
+        'created_at' => now()->subDay(),
+    ]);
+    $zeroScoreNewest = Topic::factory()->create([
         'title' => 'Kuchen am Sonntag',
-        'score' => 1,
+        'score' => 0,
         'created_at' => now()->subHour(),
     ]);
     $highScoreOldest = Topic::factory()->create([
@@ -118,23 +123,23 @@ it('sorts search results using the same sort options as table views while preser
     $this->get(route('search', ['q' => 'Kuchen', 'sort' => 'recommended']))
         ->assertSuccessful()
         ->assertSee('☕ 12 Kaffeetassen')
-        ->assertSee('☕ 1 Kaffeetasse')
+        ->assertSee('☕ 0 Kaffeetassen')
         ->assertDontSee('gehobene Kaffeetassen')
         ->assertDontSee('gehobene Kaffeetasse')
         ->assertSee('vor <strong class="text-amberwarm font-extrabold">8</strong> Stunden', false)
-        ->assertSeeInOrder([$highScoreOldest->title, $lowScoreNewest->title]);
+        ->assertSeeInOrder([$highScoreOldest->title, $zeroScoreNewest->title, $negativeScoreMiddle->title]);
 
     $this->get(route('search', ['q' => 'Kuchen', 'sort' => 'newest']))
         ->assertSuccessful()
-        ->assertSeeInOrder([$lowScoreNewest->title, $highScoreOldest->title]);
+        ->assertSeeInOrder([$zeroScoreNewest->title, $negativeScoreMiddle->title, $highScoreOldest->title]);
 
     $this->get(route('search', ['q' => 'Kuchen', 'sort' => 'oldest']))
         ->assertSuccessful()
-        ->assertSeeInOrder([$highScoreOldest->title, $lowScoreNewest->title]);
+        ->assertSeeInOrder([$highScoreOldest->title, $negativeScoreMiddle->title, $zeroScoreNewest->title]);
 
     $this->get(route('search', ['q' => 'Kuchen', 'sort' => 'controversial']))
         ->assertSuccessful()
-        ->assertSeeInOrder([$lowScoreNewest->title, $highScoreOldest->title]);
+        ->assertSeeInOrder([$negativeScoreMiddle->title, $zeroScoreNewest->title, $highScoreOldest->title]);
 });
 
 it('paginates table topics after 8 entries and highlights page numbers', function (): void {

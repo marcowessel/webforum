@@ -25,8 +25,11 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $first = preg_replace('/[^a-zA-ZäöüÄÖÜß]/u', '', fake()->firstName()) ?: 'Gast';
+        $last = preg_replace('/[^a-zA-ZäöüÄÖÜß]/u', '', fake()->lastName()) ?: 'Stuebchen';
+
         return [
-            'name' => fake()->firstName().'_'.fake()->lastName().'_'.fake()->unique()->numberBetween(100, 9999),
+            'name' => $first.$last.fake()->unique()->numberBetween(100, 9999),
             'email' => null,
             'email_verified_at' => null,
             'password' => static::$password ??= Hash::make('password'),

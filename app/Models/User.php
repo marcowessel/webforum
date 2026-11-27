@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 /**
  * Represents a registered forum member.
@@ -59,5 +60,27 @@ class User extends Authenticatable
     public function isStaff(): bool
     {
         return ($this->role ?? UserRole::User)->isStaff();
+    }
+
+    /**
+     * Derive two-letter avatar initials from the member's nickname, supporting
+     * CamelCase, whitespace/underscore separators, German umlauts, and single-word
+     * names. Falls back to "SM" (Stübchen-Mitglied) if the name is empty.
+     */
+    public function initials(): string
+    {
+        $name = trim($this->name);
+        if ($name === '') {
+            return 'SM';
+        }
+
+        $parts = preg_split('/(?<=[\p{Ll}\p{Nd}])(?=\p{Lu})|[\s_]+/u', $name) ?: [];
+        $parts = array_values(array_filter($parts, static fn (string $part): bool => $part !== ''));
+
+        if (count($parts) >= 2) {
+            return Str::upper(Str::substr($parts[0], 0, 1).Str::substr($parts[1], 0, 1));
+        }
+
+        return Str::upper(Str::substr($name, 0, 2));
     }
 }

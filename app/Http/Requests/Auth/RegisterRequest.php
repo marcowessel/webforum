@@ -30,6 +30,7 @@ class RegisterRequest extends FormRequest
                 'string',
                 'min:2',
                 'max:50',
+                'regex:/^[a-zA-ZäöüÄÖÜß0-9]+$/u',
                 'unique:users,name',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $normalized = Str::lower(trim((string) $value));
@@ -57,6 +58,7 @@ class RegisterRequest extends FormRequest
             'name.required' => 'Bitte wähle einen Rufnamen für das Stübchen.',
             'name.min' => 'Dein Rufname sollte mindestens 2 Zeichen lang sein.',
             'name.max' => 'Dein Rufname darf höchstens 50 Zeichen lang sein.',
+            'name.regex' => 'Dein Rufname darf nur Buchstaben (auch Ä, Ö, Ü, ß) und Zahlen enthalten – ohne Leer- oder Sonderzeichen.',
             'name.unique' => 'Dieser Rufname ist im Stübchen leider schon vergeben. Wähle bitte einen anderen oder nutze einen Vorschlag.',
             'password.required' => 'Bitte wähle ein persönliches Passwort.',
             'password.min' => 'Dein Passwort sollte mindestens 8 Zeichen lang sein.',

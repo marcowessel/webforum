@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 it('allows a guest to register in one step without an email address and logs them in', function (): void {
     $response = $this->post(route('register'), [
-        'name' => 'Gartenfreund_Hans',
+        'name' => 'GartenfreundHans',
         'password' => 'Birke-Tasse-Sonne-Wald-47',
         'remember' => '1',
     ]);
@@ -17,18 +17,45 @@ it('allows a guest to register in one step without an email address and logs the
     $response->assertRedirect();
     $this->assertAuthenticated();
 
-    $user = User::query()->where('name', 'Gartenfreund_Hans')->first();
+    $user = User::query()->where('name', 'GartenfreundHans')->first();
     expect($user)->not->toBeNull()
         ->and($user->email)->toBeNull()
         ->and($user->role)->toBe(UserRole::User)
         ->and(Hash::check('Birke-Tasse-Sonne-Wald-47', $user->password))->toBeTrue();
 });
 
+it('accepts nicknames with German umlauts, eszett, and digits during registration', function (): void {
+    $response = $this->post(route('register'), [
+        'name' => 'KräuterfeeMorgengruß42',
+        'password' => 'Birke-Tasse-Sonne-Wald-47',
+    ]);
+
+    $response->assertRedirect();
+    $this->assertAuthenticated();
+    expect(User::query()->where('name', 'KräuterfeeMorgengruß42')->exists())->toBeTrue();
+});
+
+it('rejects nicknames containing spaces or special characters during registration', function (string $invalidName): void {
+    $response = $this->post(route('register'), [
+        'name' => $invalidName,
+        'password' => 'Birke-Tasse-Sonne-Wald-47',
+    ]);
+
+    $response->assertSessionHasErrors('name');
+    $this->assertGuest();
+})->with([
+    'space' => ['Gartenfreund Hans'],
+    'underscore' => ['Gartenfreund_Hans'],
+    'hyphen' => ['Gartenfreund-Hans'],
+    'dot' => ['BrigitteS.'],
+    'exclamation' => ['Hans!'],
+]);
+
 it('rejects duplicate nicknames during registration regardless of letter casing', function (): void {
-    User::factory()->create(['name' => 'Gartenfreund_Hans']);
+    User::factory()->create(['name' => 'GartenfreundHans']);
 
     $response = $this->post(route('register'), [
-        'name' => 'gartenfreund_hans',
+        'name' => 'gartenfreundhans',
         'password' => 'Birke-Tasse-Sonne-Wald-47',
     ]);
 
@@ -38,12 +65,12 @@ it('rejects duplicate nicknames during registration regardless of letter casing'
 
 it('allows an existing member to log in with their nickname and log out', function (): void {
     $user = User::factory()->create([
-        'name' => 'Anna_S',
+        'name' => 'AnnaS',
         'password' => 'SonntagsKaffee2026',
     ]);
 
     $loginResponse = $this->post(route('login'), [
-        'name' => 'anna_s',
+        'name' => 'annas',
         'password' => 'SonntagsKaffee2026',
     ]);
 
@@ -57,12 +84,12 @@ it('allows an existing member to log in with their nickname and log out', functi
 
 it('rejects invalid login credentials', function (): void {
     User::factory()->create([
-        'name' => 'Anna_S',
+        'name' => 'AnnaS',
         'password' => 'SonntagsKaffee2026',
     ]);
 
     $response = $this->post(route('login'), [
-        'name' => 'Anna_S',
+        'name' => 'AnnaS',
         'password' => 'FalschesPasswort',
     ]);
 
@@ -72,19 +99,19 @@ it('rejects invalid login credentials', function (): void {
 
 it('rate limits failed login attempts after five tries', function (): void {
     User::factory()->create([
-        'name' => 'Anna_S',
+        'name' => 'AnnaS',
         'password' => 'SonntagsKaffee2026',
     ]);
 
     for ($i = 0; $i < 5; $i++) {
         $this->post(route('login'), [
-            'name' => 'Anna_S',
+            'name' => 'AnnaS',
             'password' => 'FalschesPasswort',
         ])->assertSessionHasErrors('name', null, 'login');
     }
 
     $blocked = $this->post(route('login'), [
-        'name' => 'Anna_S',
+        'name' => 'AnnaS',
         'password' => 'SonntagsKaffee2026',
     ]);
 
@@ -95,7 +122,7 @@ it('rate limits failed login attempts after five tries', function (): void {
 it('rate limits repeated registration attempts from the same ip', function (): void {
     for ($i = 1; $i <= 5; $i++) {
         $this->post(route('register'), [
-            'name' => "Mitglied_{$i}",
+            'name' => "Mitglied{$i}",
             'password' => 'Birke-Tasse-Sonne-Wald-47',
         ])->assertRedirect();
 
@@ -103,7 +130,7 @@ it('rate limits repeated registration attempts from the same ip', function (): v
     }
 
     $blocked = $this->post(route('register'), [
-        'name' => 'Mitglied_6',
+        'name' => 'Mitglied6',
         'password' => 'Birke-Tasse-Sonne-Wald-47',
     ]);
 
@@ -126,7 +153,7 @@ it('renders registration validation errors inside the registration form and not 
     $response = $this->followingRedirects()
         ->from(route('home'))
         ->post(route('register'), [
-            'name' => 'Gartenfreund_Hans',
+            'name' => 'GartenfreundHans',
             'password' => 'kurz',
         ]);
 
@@ -144,14 +171,14 @@ it('renders registration validation errors inside the registration form and not 
 
 it('renders login errors inside the login form and keeps old name scoped to login', function (): void {
     User::factory()->create([
-        'name' => 'Anna_S',
+        'name' => 'AnnaS',
         'password' => 'SonntagsKaffee2026',
     ]);
 
     $response = $this->followingRedirects()
         ->from(route('home'))
         ->post(route('login'), [
-            'name' => 'Anna_S',
+            'name' => 'AnnaS',
             'password' => 'FalschesPasswort',
         ]);
 
@@ -166,7 +193,7 @@ it('renders login errors inside the login form and keeps old name scoped to logi
     $loginFormHtml = substr($html, $loginFormStart);
 
     expect($registerFormHtml)->not->toContain('Dieser Rufname oder das Passwort stimmt leider nicht.')
-        ->and($registerFormHtml)->not->toContain('value="Anna_S"')
+        ->and($registerFormHtml)->not->toContain('value="AnnaS"')
         ->and($loginFormHtml)->toContain('Dieser Rufname oder das Passwort stimmt leider nicht.')
-        ->and($loginFormHtml)->toContain('value="Anna_S"');
+        ->and($loginFormHtml)->toContain('value="AnnaS"');
 });

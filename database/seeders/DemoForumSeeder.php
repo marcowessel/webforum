@@ -67,18 +67,18 @@ class DemoForumSeeder extends Seeder
     private function seedSyntheticMembers(): array
     {
         $definitions = [
-            'brigitte' => ['Brigitte S.', 'brigitte.mod@beispiel.test', UserRole::Moderator],
-            'karl' => ['Bäckermeister Karl', 'karl.baecker@beispiel.test', UserRole::User],
-            'martha' => ['Martha K.', 'martha.k@beispiel.test', UserRole::User],
-            'hans' => ['Gartenfreund Hans', 'hans.garten@beispiel.test', UserRole::User],
-            'hilde' => ['Oma Hilde', 'hilde.kueche@beispiel.test', UserRole::User],
-            'herbert' => ['Suppenkoch Herbert', 'herbert.suppe@beispiel.test', UserRole::User],
-            'otto' => ['Rätselfreund Otto', 'otto.raetsel@beispiel.test', UserRole::User],
-            'klara' => ['Klara S.', 'klara.musik@beispiel.test', UserRole::User],
-            'waltraud' => ['Waltraud B.', 'waltraud.tier@beispiel.test', UserRole::User],
-            'paul' => ['Wanderfreund Paul', 'paul.natur@beispiel.test', UserRole::User],
-            'ingrid' => ['Ingrid L.', 'ingrid.handarbeit@beispiel.test', UserRole::User],
-            'werner' => ['Werner K.', 'werner.politik@beispiel.test', UserRole::User],
+            'brigitte' => ['BrigitteS', 'brigitte.mod@beispiel.test', UserRole::Moderator],
+            'karl' => ['BäckermeisterKarl', 'karl.baecker@beispiel.test', UserRole::User],
+            'martha' => ['MarthaK', 'martha.k@beispiel.test', UserRole::User],
+            'hans' => ['GartenfreundHans', 'hans.garten@beispiel.test', UserRole::User],
+            'hilde' => ['OmaHilde', 'hilde.kueche@beispiel.test', UserRole::User],
+            'herbert' => ['SuppenkochHerbert', 'herbert.suppe@beispiel.test', UserRole::User],
+            'otto' => ['RätselfreundOtto', 'otto.raetsel@beispiel.test', UserRole::User],
+            'klara' => ['KlaraS', 'klara.musik@beispiel.test', UserRole::User],
+            'waltraud' => ['WaltraudB', 'waltraud.tier@beispiel.test', UserRole::User],
+            'paul' => ['WanderfreundPaul', 'paul.natur@beispiel.test', UserRole::User],
+            'ingrid' => ['IngridL', 'ingrid.handarbeit@beispiel.test', UserRole::User],
+            'werner' => ['WernerK', 'werner.politik@beispiel.test', UserRole::User],
         ];
 
         $users = [];
