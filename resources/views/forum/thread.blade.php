@@ -25,14 +25,18 @@
             <div class="{{ $theme['cloth'] }} px-6 sm:px-8 py-3.5 border-b-2 border-ink/20 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-3">
                     @if ($topic->is_pinned)
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-amberlight text-amberdark font-bold text-sm border border-ink/25 shadow-xs">
-                            💛 Herzensplausch
-                        </span>
+                        <x-hint-bubble position="bottom" text="Dieser Plausch liegt uns besonders am Herzen und hat deshalb einen festen Platz ganz oben auf dem Tisch.">
+                            <span tabindex="0" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-amberlight text-amberdark font-bold text-sm border border-ink/25 shadow-xs cursor-help">
+                                💛 Herzensplausch
+                            </span>
+                        </x-hint-bubble>
                     @endif
                     @if ($topic->is_locked)
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-recessed text-ink font-bold text-sm border border-ink/25 shadow-xs">
-                            📚 Im Erinnerungsalbum
-                        </span>
+                        <x-hint-bubble position="bottom" text="Dieser Plausch ist abgeschlossen und liegt im Erinnerungsalbum. Du kannst alle Wortmeldungen weiterhin in Ruhe lesen, aber keine neuen Antworten mehr anfügen.">
+                            <span tabindex="0" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-recessed text-ink font-bold text-sm border border-ink/25 shadow-xs cursor-help">
+                                📚 Im Erinnerungsalbum
+                            </span>
+                        </x-hint-bubble>
                     @endif
                     <x-table-tag :category="$topic->category" />
                 </div>
@@ -77,25 +81,31 @@
 
                     <div class="{{ $hasTopicManageActions ? 'pt-4 border-t-2 border-recessed flex flex-wrap items-center gap-x-3 gap-y-4' : 'opening-actions-buttons' }}">
                         @can('update', $topic)
-                            <button type="button"
-                                onclick="window.PlauderStuebchen.openEditTopicModal('{{ route('topics.update', $topic) }}', {{ \Illuminate\Support\Js::from($topic->title) }}, {{ \Illuminate\Support\Js::from($topic->body) }})"
-                                class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
-                                ✏️ Plauschrunde ausbessern
-                            </button>
+                            <x-hint-bubble text="Hier kannst du die Überschrift oder die einleitenden Worte deiner Plauschrunde korrigieren.">
+                                <button type="button"
+                                    onclick="window.PlauderStuebchen.openEditTopicModal('{{ route('topics.update', $topic) }}', {{ \Illuminate\Support\Js::from($topic->title) }}, {{ \Illuminate\Support\Js::from($topic->body) }})"
+                                    class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
+                                    ✏️ Plauschrunde ausbessern
+                                </button>
+                            </x-hint-bubble>
                         @endcan
 
                         @can('delete', $topic)
-                            <button type="button"
-                                onclick="window.PlauderStuebchen.openDeleteModal('{{ route('topics.destroy', $topic) }}', 'diese gesamte Plauschrunde')"
-                                class="btn-3d btn-3d-terracotta px-4 py-2.5 rounded-xl font-bold text-sm">
-                                🗑️ Plauschrunde entfernen
-                            </button>
+                            <x-hint-bubble text="Nimmt diese Plauschrunde nach einer Sicherheitsabfrage dauerhaft vom Tisch.">
+                                <button type="button"
+                                    onclick="window.PlauderStuebchen.openDeleteModal('{{ route('topics.destroy', $topic) }}', 'diese gesamte Plauschrunde')"
+                                    class="btn-3d btn-3d-terracotta px-4 py-2.5 rounded-xl font-bold text-sm">
+                                    🗑️ Plauschrunde entfernen
+                                </button>
+                            </x-hint-bubble>
                         @endcan
 
-                        <a href="#schreibbereich" data-smooth-scroll
-                            class="btn-3d btn-3d-amber px-5 py-2.5 rounded-xl font-bold inline-flex items-center gap-2 text-sm no-underline {{ $hasTopicManageActions ? 'sm:ml-auto' : '' }}">
-                            <span>✍️ Eigene Wortmeldung dazuschreiben</span>
-                        </a>
+                        <x-hint-bubble class="{{ $hasTopicManageActions ? 'sm:ml-auto' : '' }}" text="Bringt dich sanft nach unten zum Schreibfeld, um deine eigenen Gedanken in diese Runde zu legen.">
+                            <a href="#schreibbereich" data-smooth-scroll
+                                class="btn-3d btn-3d-amber px-5 py-2.5 rounded-xl font-bold inline-flex items-center gap-2 text-sm no-underline">
+                                <span>✍️ Eigene Wortmeldung dazuschreiben</span>
+                            </a>
+                        </x-hint-bubble>
                     </div>
                 </div>
             </div>
@@ -177,19 +187,23 @@
                         @if (auth()->check() && (auth()->user()->can('update', $post) || auth()->user()->can('delete', $post)))
                             <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
                                 @can('update', $post)
-                                    <button type="button"
-                                        onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }}, {{ $post->id }})"
-                                        class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
-                                        ✏️ Geschriebenes ausbessern
-                                    </button>
+                                    <x-hint-bubble text="Hier kannst du Tippfehler korrigieren oder deine Wortmeldung noch einmal ergänzen.">
+                                        <button type="button"
+                                            onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }}, {{ $post->id }})"
+                                            class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
+                                            ✏️ Geschriebenes ausbessern
+                                        </button>
+                                    </x-hint-bubble>
                                 @endcan
 
                                 @can('delete', $post)
-                                    <button type="button"
-                                        onclick="window.PlauderStuebchen.openDeleteModal('{{ route('posts.destroy', $post) }}', 'diese Wortmeldung')"
-                                        class="btn-3d btn-3d-terracotta px-4 py-2.5 rounded-xl font-bold text-sm">
-                                        🗑️ Wieder vom Tisch nehmen
-                                    </button>
+                                    <x-hint-bubble text="Entfernt diese Wortmeldung nach einer Sicherheitsabfrage dauerhaft aus der Plauschrunde.">
+                                        <button type="button"
+                                            onclick="window.PlauderStuebchen.openDeleteModal('{{ route('posts.destroy', $post) }}', 'diese Wortmeldung')"
+                                            class="btn-3d btn-3d-terracotta px-4 py-2.5 rounded-xl font-bold text-sm">
+                                            🗑️ Wieder vom Tisch nehmen
+                                        </button>
+                                    </x-hint-bubble>
                                 @endcan
                             </div>
                         @endif
@@ -247,10 +261,12 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                        <button type="button" onclick="window.PlauderStuebchen.toggleReplyPreview()"
-                            class="btn-3d btn-3d-light px-5 py-3.5 rounded-2xl font-bold">
-                            👀 Erst einmal in Ruhe anschauen (Vorschau)
-                        </button>
+                        <x-hint-bubble text="Zeigt dir vorab ganz unverbindlich, wie dein Text gleich auf dem Tisch aussehen wird – noch bevor andere ihn lesen können.">
+                            <button type="button" onclick="window.PlauderStuebchen.toggleReplyPreview()"
+                                class="btn-3d btn-3d-light px-5 py-3.5 rounded-2xl font-bold">
+                                👀 Erst einmal in Ruhe anschauen (Vorschau)
+                            </button>
+                        </x-hint-bubble>
 
                         <button type="submit"
                             class="btn-3d btn-3d-sage px-6 py-4 rounded-2xl font-bold inline-flex items-center gap-3">

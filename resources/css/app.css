@@ -829,6 +829,23 @@
         border-color: transparent var(--color-ink) transparent transparent;
     }
 
+    .hint-wrapper.hint-left .hint-bubble {
+        bottom: auto;
+        top: 50%;
+        left: auto;
+        right: calc(100% + 12px);
+        max-width: min(290px, 60vw);
+        transform: translateY(-50%) translateX(4px);
+    }
+
+    .hint-wrapper.hint-left .hint-bubble::after {
+        top: 50%;
+        left: 100%;
+        margin-left: 0;
+        margin-top: -8px;
+        border-color: transparent transparent transparent var(--color-ink);
+    }
+
     body:not(.modal-open):not(.hide-tooltips) .hint-wrapper:hover .hint-bubble,
     body:not(.modal-open):not(.hide-tooltips) .hint-wrapper:focus-within .hint-bubble {
         visibility: visible;
@@ -837,7 +854,9 @@
     }
 
     body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-right:hover .hint-bubble,
-    body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-right:focus-within .hint-bubble {
+    body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-right:focus-within .hint-bubble,
+    body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-left:hover .hint-bubble,
+    body:not(.modal-open):not(.hide-tooltips) .hint-wrapper.hint-left:focus-within .hint-bubble {
         visibility: visible;
         opacity: 1;
         transform: translateY(-50%) translateX(0);

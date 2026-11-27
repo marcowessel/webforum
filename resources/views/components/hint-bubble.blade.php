@@ -7,6 +7,7 @@
     $positionClass = match ($position) {
         'bottom' => 'hint-bottom',
         'right' => 'hint-right',
+        'left' => 'hint-left',
         default => '',
     };
 @endphp

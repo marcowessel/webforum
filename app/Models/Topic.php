@@ -99,6 +99,21 @@ class Topic extends Model
     }
 
     /**
+     * Plain-language tooltip descriptions for each sort option (aligned with MICROCOPY.md).
+     *
+     * @return array<string, string>
+     */
+    public static function sortDescriptions(): array
+    {
+        return [
+            'recommended' => 'Zeigt besonders geschätzte Plauschrunden mit vielen gehobenen Kaffeetassen ganz oben an; Gegenstimmen rutschen sanft nach unten.',
+            'newest' => 'Zeigt die allerneuesten Plauschrunden ganz oben an.',
+            'oldest' => 'Sortiert wie in einem Buch – vom ältesten Plausch am Anfang bis zum neuesten am Ende.',
+            'controversial' => 'Sortiert genau umgekehrt zur Wertschätzung – Plauschrunden mit vielen „Passt weniger“-Stimmen stehen ganz oben.',
+        ];
+    }
+
+    /**
      * Guard against invalid query parameters by falling back to the default sort key.
      */
     public static function normalizeSort(?string $sort): string

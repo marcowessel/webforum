@@ -67,21 +67,27 @@
                             <span>Ansicht auf dem Tisch:</span>
                         </span>
                         <div class="flex flex-wrap gap-1.5 sm:gap-1">
-                            <a href="{{ route('tables.show', ['category' => $category, 'bereich' => 'aktuell', 'sort' => $sort]) }}"
-                                aria-pressed="{{ $section === 'aktuell' ? 'true' : 'false' }}"
-                                class="btn-3d {{ $section === 'aktuell' ? 'btn-3d-amber' : 'btn-3d-light' }} px-4 py-2 rounded-xl sm:rounded-l-xl sm:rounded-r-none font-bold text-sm no-underline">
-                                💬 Aktuelle Pläusche ({{ $activeTopics->total() }})
-                            </a>
-                            <a href="{{ route('tables.show', ['category' => $category, 'bereich' => 'herzen', 'sort' => $sort]) }}"
-                                aria-pressed="{{ $section === 'herzen' ? 'true' : 'false' }}"
-                                class="btn-3d {{ $section === 'herzen' ? 'btn-3d-amber' : 'btn-3d-light' }} px-4 py-2 rounded-xl sm:rounded-none font-bold text-sm no-underline">
-                                💛 Herzenspläusche ({{ $pinnedTopics->total() }})
-                            </a>
-                            <a href="{{ route('tables.show', ['category' => $category, 'bereich' => 'album', 'sort' => $sort]) }}"
-                                aria-pressed="{{ $section === 'album' ? 'true' : 'false' }}"
-                                class="btn-3d {{ $section === 'album' ? 'btn-3d-amber' : 'btn-3d-light' }} px-4 py-2 rounded-xl sm:rounded-r-xl sm:rounded-l-none font-bold text-sm no-underline">
-                                📚 Erinnerungsalbum ({{ $archivedTopics->total() }})
-                            </a>
+                            <x-hint-bubble text="Zeigt alle laufenden Plauschrunden an diesem Tisch, in denen du mitlesen und antworten kannst.">
+                                <a href="{{ route('tables.show', ['category' => $category, 'bereich' => 'aktuell', 'sort' => $sort]) }}"
+                                    aria-pressed="{{ $section === 'aktuell' ? 'true' : 'false' }}"
+                                    class="btn-3d {{ $section === 'aktuell' ? 'btn-3d-amber' : 'btn-3d-light' }} px-4 py-2 rounded-xl sm:rounded-l-xl sm:rounded-r-none font-bold text-sm no-underline">
+                                    💬 Aktuelle Pläusche ({{ $activeTopics->total() }})
+                                </a>
+                            </x-hint-bubble>
+                            <x-hint-bubble text="Besondere Herzstücke dieses Tisches, die von der Guten Seele fest oben aufgelegt wurden.">
+                                <a href="{{ route('tables.show', ['category' => $category, 'bereich' => 'herzen', 'sort' => $sort]) }}"
+                                    aria-pressed="{{ $section === 'herzen' ? 'true' : 'false' }}"
+                                    class="btn-3d {{ $section === 'herzen' ? 'btn-3d-amber' : 'btn-3d-light' }} px-4 py-2 rounded-xl sm:rounded-none font-bold text-sm no-underline">
+                                    💛 Herzenspläusche ({{ $pinnedTopics->total() }})
+                                </a>
+                            </x-hint-bubble>
+                            <x-hint-bubble text="Abgeschlossene Plauschrunden zum gemütlichen Nachlesen und Schmökern (ohne neue Antworten).">
+                                <a href="{{ route('tables.show', ['category' => $category, 'bereich' => 'album', 'sort' => $sort]) }}"
+                                    aria-pressed="{{ $section === 'album' ? 'true' : 'false' }}"
+                                    class="btn-3d {{ $section === 'album' ? 'btn-3d-amber' : 'btn-3d-light' }} px-4 py-2 rounded-xl sm:rounded-r-xl sm:rounded-l-none font-bold text-sm no-underline">
+                                    📚 Erinnerungsalbum ({{ $archivedTopics->total() }})
+                                </a>
+                            </x-hint-bubble>
                         </div>
                     </div>
                 </div>

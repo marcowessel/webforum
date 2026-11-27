@@ -1,20 +1,22 @@
 <!-- KOMPAKTER 1-ZEILEN-HEADER -->
 <header class="bg-parchment border-b-4 border-borderdark shadow-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-4">
-        <a href="{{ route('home') }}" class="group flex items-center gap-3.5 text-left no-underline shrink-0">
-            <div id="header-logo-box"
-                class="w-14 h-14 p-1.5 rounded-2xl bg-amberwarm text-parchment flex items-center justify-center shrink-0 shadow-md border-2 border-amberdark group-hover:bg-amberdark transition-colors">
-                <x-brand-logo class="w-13 h-13" />
-            </div>
-            <div>
-                <span class="font-editorial text-2xl sm:text-3xl font-bold text-ink block leading-none tracking-tight">
-                    Das PlauderStübchen
-                </span>
-                <span class="text-sm sm:text-base text-inkmuted font-normal block mt-1">
-                    Gemütlich plaudern von Tisch zu Tisch
-                </span>
-            </div>
-        </a>
+        <x-hint-bubble position="bottom" class="shrink-0" text="Hier kehrst du zurück zur großen Übersicht mit allen 12 Plaudertischen.">
+            <a href="{{ route('home') }}" class="group flex items-center gap-3.5 text-left no-underline shrink-0">
+                <div id="header-logo-box"
+                    class="w-14 h-14 p-1.5 rounded-2xl bg-amberwarm text-parchment flex items-center justify-center shrink-0 shadow-md border-2 border-amberdark group-hover:bg-amberdark transition-colors">
+                    <x-brand-logo class="w-13 h-13" />
+                </div>
+                <div>
+                    <span class="font-editorial text-2xl sm:text-3xl font-bold text-ink block leading-none tracking-tight">
+                        Das PlauderStübchen
+                    </span>
+                    <span class="text-sm sm:text-base text-inkmuted font-normal block mt-1">
+                        Gemütlich plaudern von Tisch zu Tisch
+                    </span>
+                </div>
+            </a>
+        </x-hint-bubble>
 
         <div class="flex flex-wrap sm:flex-nowrap items-end justify-end gap-3 ml-auto shrink-0">
             <!-- 1. Schriftgröße-Button -->

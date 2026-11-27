@@ -7,9 +7,11 @@
             <x-table-tag :category="$topic->category" variant="card" />
         @endif
 
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-sagelight text-sagedark font-bold text-sm border-2 border-sage">
-            ☕ {{ $topic->score }} {{ abs($topic->score) === 1 ? 'Kaffeetasse' : 'Kaffeetassen' }}
-        </span>
+        <x-hint-bubble text="Zeigt die Wertschätzung der Runde – also wie viele Kaffeetassen für diesen Plausch gehoben wurden.">
+            <span tabindex="0" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-sagelight text-sagedark font-bold text-sm border-2 border-sage cursor-help">
+                ☕ {{ $topic->score }} {{ abs($topic->score) === 1 ? 'Kaffeetasse' : 'Kaffeetassen' }}
+            </span>
+        </x-hint-bubble>
 
         @if ($topic->is_pinned)
             <x-hint-bubble text="Ein „Herzensplausch“ ist ein besonders wertvolles Thema, das von der Guten Seele des Stübchens hervorgehoben wird.">
