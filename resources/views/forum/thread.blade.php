@@ -8,9 +8,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('tables.show', $topic->category) }}"
                 class="group btn-3d btn-3d-light px-5 py-3 min-h-[54px] rounded-2xl font-bold text-base inline-flex items-center gap-2.5 no-underline">
-                <svg class="w-6 h-6 text-amberwarm shrink-0 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                </svg>
+                <x-icons.arrow-left class="w-6 h-6 text-amberwarm transition-transform group-hover:-translate-x-1" />
                 <span>Zurück zum Plaudertisch</span>
             </a>
 
@@ -379,9 +377,7 @@
             <div class="modal-panel bg-parchment border-4 border-dashed border-terracotta rounded-3xl max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-6">
                 <div class="flex items-start gap-4">
                     <div class="w-14 h-14 rounded-2xl bg-terracottalight text-terracotta flex items-center justify-center border-2 border-terracotta shrink-0">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                        </svg>
+                        <x-icons.exclamation-triangle class="w-8 h-8" />
                     </div>
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-terracotta block">Kurze Sicherheitsfrage</span>

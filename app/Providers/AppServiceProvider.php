@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\View as BladeView;
 
 class AppServiceProvider extends ServiceProvider
@@ -54,10 +55,25 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Share ordered table links for the global header navigation without repeating
-        // the query in every controller; guard preserves explicit view overrides.
+        // the query in every controller; guard preserves explicit view overrides and
+        // stays fault-tolerant on minimal error pages or database outages.
         View::composer('components.layouts.app', function (BladeView $view): void {
+            if (! View::shared('errors')) {
+                View::share('errors', new ViewErrorBag);
+            }
+
+            if ($view->getData()['minimal'] ?? false) {
+                $view->with('navCategories', collect());
+
+                return;
+            }
+
             if (! $view->offsetExists('navCategories')) {
-                $view->with('navCategories', Category::query()->orderBy('sort_order')->get(['id', 'name', 'slug', 'sort_order']));
+                try {
+                    $view->with('navCategories', Category::query()->orderBy('sort_order')->get(['id', 'name', 'slug', 'sort_order']));
+                } catch (\Throwable) {
+                    $view->with('navCategories', collect());
+                }
             }
         });
     }

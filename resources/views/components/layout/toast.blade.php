@@ -6,9 +6,7 @@
         <div class="p-4 sm:p-5 flex items-start gap-3.5">
             <div id="toast-icon"
                 class="w-10 h-10 rounded-full bg-sage text-parchment flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
+                <x-icons.check class="w-6 h-6" />
             </div>
             <div class="flex-1 text-sm">
                 <p id="toast-title" class="font-bold text-sagedark text-base leading-snug">

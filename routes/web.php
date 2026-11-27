@@ -42,3 +42,5 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/wortmeldung/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
     Route::post('/wortmeldung/{post}/wertschatzen', PostVoteController::class)->name('posts.vote');
 });
+
+Route::fallback(fn () => abort(404));

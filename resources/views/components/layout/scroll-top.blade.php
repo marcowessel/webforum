@@ -5,9 +5,7 @@
         <button id="scroll-top-btn" type="button" onclick="window.PlauderStuebchen.scrollToTop()" tabindex="-1" aria-hidden="true"
             aria-label="Nach oben zum Seitenanfang scrollen"
             class="btn-3d btn-3d-amber px-5 py-3 min-h-[54px] rounded-2xl font-bold flex items-center gap-2.5 text-base whitespace-nowrap">
-            <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5V4.5m0 0l-6.75 6.75M12 4.5l6.75 6.75" />
-            </svg>
+            <x-icons.arrow-up class="w-6 h-6" />
             <span>Nach oben</span>
         </button>
     </x-hint-bubble>

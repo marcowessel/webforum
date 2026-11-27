@@ -1,4 +1,4 @@
-@props(['title' => 'Das PlauderStübchen – Gemütlich plaudern von Tisch zu Tisch', 'activeCategory' => null])
+@props(['title' => 'Das PlauderStübchen – Gemütlich plaudern von Tisch zu Tisch', 'activeCategory' => null, 'minimal' => false])
 
 <!DOCTYPE html>
 <html lang="de" class="font-scale-normal">
@@ -15,7 +15,7 @@
 
     <x-layout.scroll-top />
     <x-layout.toast />
-    <x-layout.header />
+    <x-layout.header :minimal="$minimal" />
 
     <!-- HAUPTINHALT -->
     <main id="hauptinhalt" tabindex="-1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
@@ -26,14 +26,18 @@
 
     <x-modals.font-scale />
 
-    @guest
-        <x-modals.auth />
-    @endguest
+    @unless ($minimal)
+        @guest
+            <x-modals.auth />
+        @endguest
+    @endunless
 
     <x-modals.help />
 
-    @auth
-        <x-modals.new-topic :active-category="$activeCategory" :nav-categories="$navCategories" />
-    @endauth
+    @unless ($minimal)
+        @auth
+            <x-modals.new-topic :active-category="$activeCategory" :nav-categories="$navCategories" />
+        @endauth
+    @endunless
 </body>
 </html>

@@ -8,9 +8,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
             <a href="{{ route('home') }}"
                 class="group btn-3d btn-3d-light px-5 py-3 min-h-[54px] rounded-2xl font-bold text-base inline-flex items-center gap-2.5 no-underline">
-                <svg class="w-6 h-6 text-amberwarm shrink-0 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                </svg>
+                <x-icons.arrow-left class="w-6 h-6 text-amberwarm transition-transform group-hover:-translate-x-1" />
                 <span>Zurück zur Übersicht aller 12 Plaudertische</span>
             </a>
         </div>
@@ -34,9 +32,7 @@
                             <button type="button"
                                 onclick="window.PlauderStuebchen.openModal('{{ auth()->check() ? 'new-topic-modal' : 'auth-modal' }}')"
                                 class="btn-3d btn-3d-light px-5 py-3.5 rounded-2xl font-bold flex items-center gap-2.5 text-ink">
-                                <svg class="w-5 h-5 text-amberwarm" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                </svg>
+                                <x-icons.plus class="w-5 h-5 text-amberwarm" />
                                 <span>Neuen Plausch an diesem Tisch beginnen</span>
                             </button>
                         </x-hint-bubble>
@@ -61,9 +57,7 @@
                     <div class="box-recessed rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         role="group" aria-label="Bereich auf diesem Plaudertisch auswählen">
                         <span class="font-bold text-ink flex items-center gap-2.5 shrink-0">
-                            <svg class="w-6 h-6 text-amberwarm shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
-                            </svg>
+                            <x-icons.bars-left class="w-6 h-6 text-amberwarm" />
                             <span>Ansicht auf dem Tisch:</span>
                         </span>
                         <div class="flex flex-wrap gap-1.5 sm:gap-1">
@@ -134,17 +128,11 @@
             :route-params="['category' => $category, 'bereich' => $section]">
             <x-slot:icon>
                 @if ($section === 'herzen')
-                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 01-1.162-.682 22.045 22.045 0 01-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 018-2.828A4.5 4.5 0 0118 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 01-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 01-.69.001l-.002-.001z" />
-                    </svg>
+                    <x-icons.heart class="w-7 h-7" />
                 @elseif ($section === 'album')
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                    </svg>
+                    <x-icons.book-open class="w-7 h-7" />
                 @else
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                    </svg>
+                    <x-icons.chat-bubble class="w-7 h-7" />
                 @endif
             </x-slot:icon>
         </x-topic-list-panel>

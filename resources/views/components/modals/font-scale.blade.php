@@ -4,10 +4,7 @@
         <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">
             <div class="flex items-center gap-3.5">
                 <div class="w-13 h-13 p-2.5 rounded-2xl bg-amberlight text-amberdark flex items-center justify-center border-2 border-amberwarm shrink-0">
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 19L8.5 5L14 19M5.2 14H11.8" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 12.5C16 11.4 17 10.5 18.5 10.5C20 10.5 21 11.3 21 12.8V19M21 15.2H18.2C16.7 15.2 15.8 16 15.8 17.2C15.8 18.3 16.7 19 18 19C19.5 19 20.5 18.2 21 17.4" />
-                    </svg>
+                    <x-icons.font-size class="w-7 h-7" />
                 </div>
                 <div>
                     <h2 id="font-modal-title" class="text-2xl sm:text-3xl font-bold text-ink">
