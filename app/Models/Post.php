@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasAuthorPresentation;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,12 @@ class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
     use HasAuthorPresentation, HasFactory;
+
+    /**
+     * Number of replies rendered per thread page so long discussions stay readable
+     * without interrupting reading flow after only a few replies.
+     */
+    public const int PER_PAGE = 15;
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -48,5 +55,37 @@ class Post extends Model
     public function votes(): HasMany
     {
         return $this->hasMany(PostVote::class);
+    }
+
+    /**
+     * Calculate which pagination page of the parent thread displays this reply,
+     * matching TopicController's deterministic `created_at ASC, id ASC` ordering.
+     */
+    public function pageNumberInTopic(): int
+    {
+        $position = self::query()
+            ->where('topic_id', $this->topic_id)
+            ->where(function (Builder $query): void {
+                $query->where('created_at', '<', $this->created_at)
+                    ->orWhere(function (Builder $tie): void {
+                        $tie->where('created_at', $this->created_at)
+                            ->where('id', '<=', $this->id);
+                    });
+            })
+            ->count();
+
+        return max(1, (int) ceil($position / self::PER_PAGE));
+    }
+
+    /**
+     * Build the direct thread URL pointing to this reply, preserving `?page=N` on page 2+.
+     */
+    public function threadUrl(?Topic $topic = null): string
+    {
+        $parentTopic = $topic ?? $this->topic;
+        $page = $this->pageNumberInTopic();
+        $parameters = $page > 1 ? ['topic' => $parentTopic, 'page' => $page] : $parentTopic;
+
+        return route('topics.show', $parameters).'#post-'.$this->id;
     }
 }

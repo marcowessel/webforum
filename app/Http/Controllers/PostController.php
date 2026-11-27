@@ -24,7 +24,7 @@ class PostController extends Controller
         $topic->update(['last_activity_at' => now()]);
 
         return redirect()
-            ->to(route('topics.show', $topic).'#post-'.$post->id)
+            ->to($post->threadUrl($topic))
             ->with('status', 'Deine Wortmeldung liegt jetzt auf dem Tisch!');
     }
 
@@ -37,7 +37,7 @@ class PostController extends Controller
         ]);
 
         return redirect()
-            ->to(route('topics.show', $post->topic).'#post-'.$post->id)
+            ->to($post->threadUrl())
             ->with('status', 'Deine Wortmeldung wurde ausgebessert.');
     }
 

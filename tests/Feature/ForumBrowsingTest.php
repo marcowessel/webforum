@@ -3,7 +3,9 @@
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Topic;
+use App\Models\User;
 use Database\Seeders\CategorySeeder;
+use Illuminate\Support\Facades\DB;
 
 it('displays all 12 Plaudertische on the home page for guests', function (): void {
     $this->seed(CategorySeeder::class);
@@ -212,4 +214,29 @@ it('paginates search results after 8 entries while preserving query and sort', f
         ->assertSee('Suchplausch Apfelstrudel 9')
         ->assertDontSee('Suchplausch Apfelstrudel 1')
         ->assertSeeInOrder(['Seite', '2', 'von', '2']);
+});
+
+it('avoids N+1 topic queries when rendering a thread with multiple replies owned by the member', function (): void {
+    $member = User::factory()->create();
+    $topic = Topic::factory()->create();
+
+    Post::factory()->count(8)->create([
+        'topic_id' => $topic->id,
+        'user_id' => $member->id,
+    ]);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->actingAs($member)
+        ->get(route('topics.show', $topic))
+        ->assertSuccessful();
+
+    $topicQueries = collect(DB::getQueryLog())
+        ->filter(static fn (array $entry): bool => str_contains(strtolower($entry['query']), 'from "topics"'))
+        ->count();
+
+    DB::disableQueryLog();
+
+    expect($topicQueries)->toBe(1);
 });

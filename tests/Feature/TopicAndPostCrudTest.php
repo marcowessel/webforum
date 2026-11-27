@@ -228,3 +228,27 @@ it('allows an authenticated member to create a topic via the global modal route'
     expect($topic->category_id)->toBe($category->id)
         ->and($topic->user_id)->toBe($user->id);
 });
+
+it('redirects to the correct pagination page when creating or updating a reply beyond page 1', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create();
+
+    Post::factory()->count(Post::PER_PAGE)->create([
+        'topic_id' => $topic->id,
+        'created_at' => now()->subMinutes(5),
+    ]);
+
+    $storeResponse = $this->actingAs($user)->post(route('posts.store', $topic), [
+        'body' => 'Sechzehnte Wortmeldung auf Seite 2.',
+    ]);
+
+    $newPost = Post::query()->where('body', 'Sechzehnte Wortmeldung auf Seite 2.')->firstOrFail();
+
+    $storeResponse->assertRedirect(route('topics.show', ['topic' => $topic, 'page' => 2]).'#post-'.$newPost->id);
+
+    $updateResponse = $this->actingAs($user)->patch(route('posts.update', $newPost), [
+        'body' => 'Ausgebesserte sechzehnte Wortmeldung auf Seite 2.',
+    ]);
+
+    $updateResponse->assertRedirect(route('topics.show', ['topic' => $topic, 'page' => 2]).'#post-'.$newPost->id);
+});

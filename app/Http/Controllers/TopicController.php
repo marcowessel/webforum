@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Forum\StoreTopicRequest;
 use App\Http\Requests\Forum\UpdateTopicRequest;
 use App\Models\Category;
+use App\Models\Post;
 use App\Models\PostVote;
 use App\Models\Topic;
 use App\Models\TopicVote;
@@ -23,7 +24,12 @@ class TopicController extends Controller
         $posts = $topic->posts()
             ->with('user')
             ->orderBy('created_at')
-            ->paginate(15);
+            ->orderBy('id')
+            ->paginate(Post::PER_PAGE);
+
+        // Reuse the already-loaded parent topic on each reply so PostPolicy checks
+        // against `$post->topic->is_locked` never trigger N+1 queries during rendering.
+        $posts->getCollection()->each->setRelation('topic', $topic);
 
         $topicUserVote = null;
         $userVotes = [];

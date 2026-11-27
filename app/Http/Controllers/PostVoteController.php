@@ -25,7 +25,7 @@ class PostVoteController extends Controller
         };
 
         return redirect()
-            ->to(route('topics.show', $post->topic).'#post-'.$post->id)
+            ->to($post->threadUrl())
             ->with('status', $message);
     }
 }

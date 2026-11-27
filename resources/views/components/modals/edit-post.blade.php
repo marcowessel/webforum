@@ -1,4 +1,4 @@
-<!-- MODAL 5b: EIGENE WORTMELDUNG AUSBESSERN -->
+<!-- MODAL 5b: WORTMELDUNG AUSBESSERN -->
 @php
     $hasEditPostErrors = old('_method') === 'PATCH' && old('edit_target') === 'post' && $errors->has('body');
     $editPostId = $hasEditPostErrors && is_numeric(old('edit_post_id')) ? (int) old('edit_post_id') : null;
@@ -9,7 +9,7 @@
     <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-5">
         <div class="flex items-start justify-between gap-4 border-b-2 border-recessed pb-4">
             <h2 id="edit-modal-title" class="text-2xl font-bold text-ink">
-                ✏️ Eigene Wortmeldung ausbessern
+                ✏️ Wortmeldung ausbessern
             </h2>
             <button type="button" onclick="window.PlauderStuebchen.closeAllModals()" class="btn-3d btn-3d-light px-4 py-2 rounded-xl font-bold">
                 ✕ Schließen

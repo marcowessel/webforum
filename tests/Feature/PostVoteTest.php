@@ -90,3 +90,22 @@ it('forbids voting on archived topics and replies in the Erinnerungsalbum', func
     expect($topic->fresh()->score)->toBe(10)
         ->and($post->fresh()->score)->toBe(4);
 });
+
+it('redirects back to page 2 when voting on a reply located on page 2', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create();
+
+    Post::factory()->count(Post::PER_PAGE)->create([
+        'topic_id' => $topic->id,
+        'created_at' => now()->subMinutes(5),
+    ]);
+
+    $pageTwoPost = Post::factory()->create([
+        'topic_id' => $topic->id,
+        'created_at' => now(),
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('posts.vote', $pageTwoPost), ['value' => 1])
+        ->assertRedirect(route('topics.show', ['topic' => $topic, 'page' => 2]).'#post-'.$pageTwoPost->id);
+});

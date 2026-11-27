@@ -8,8 +8,19 @@ const FONT_SCALES = {
 
 const AUTH_HISTORY_KEY = 'stuebchen_has_account';
 
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'textarea:not([disabled])',
+    'select:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
 let activeScrollAnimId = null;
 let toastTimeout = null;
+let activeModalEl = null;
+let lastFocusedBeforeModal = null;
 
 // Prevent CSS :hover/:focus hint bubbles from lingering over newly opened modals or dropdowns.
 function suppressTooltipsBriefly() {
@@ -125,24 +136,81 @@ function smoothScrollToElement(el, options = {}) {
     });
 }
 
+function getFocusableElements(container) {
+    if (!container) {
+        return [];
+    }
+
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
+        if (!(el instanceof HTMLElement)) {
+            return false;
+        }
+        if (el.getAttribute('aria-hidden') === 'true') {
+            return false;
+        }
+
+        return el.offsetParent !== null;
+    });
+}
+
 function openModal(id) {
-    suppressTooltipsBriefly();
-    closeAllSortDropdowns();
     const modal = document.getElementById(id);
     if (!modal) {
         return;
     }
+
+    // Remember the external trigger before blurring so keyboard focus returns on close (WAI-ARIA APG).
+    if (!activeModalEl && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+        if (!document.activeElement.closest('.modal-backdrop')) {
+            lastFocusedBeforeModal = document.activeElement;
+        }
+    }
+
+    hideHintPortal();
+    suppressTooltipsBriefly();
+    closeAllSortDropdowns();
+
     modal.classList.add('is-open');
     modal.scrollTop = 0;
     document.body.classList.add('modal-open');
+    activeModalEl = modal;
+
+    window.requestAnimationFrame(() => {
+        if (activeModalEl !== modal) {
+            return;
+        }
+
+        const focusables = getFocusableElements(modal);
+        const preferredInput = modal.getAttribute('role') === 'alertdialog'
+            ? null
+            : focusables.find((el) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+        const target = preferredInput || focusables[0];
+
+        if (target) {
+            target.focus({ preventScroll: true });
+        } else {
+            const panel = modal.querySelector('.modal-panel');
+            if (panel instanceof HTMLElement) {
+                panel.setAttribute('tabindex', '-1');
+                panel.focus({ preventScroll: true });
+            }
+        }
+    });
 }
 
 function closeAllModals() {
+    hideHintPortal();
     suppressTooltipsBriefly();
     document.querySelectorAll('.modal-backdrop.is-open').forEach((modal) => {
         modal.classList.remove('is-open');
     });
     document.body.classList.remove('modal-open');
+    activeModalEl = null;
+
+    if (lastFocusedBeforeModal && document.body.contains(lastFocusedBeforeModal)) {
+        lastFocusedBeforeModal.focus({ preventScroll: true });
+    }
+    lastFocusedBeforeModal = null;
 }
 
 function switchAuthTab(mode) {
@@ -620,6 +688,32 @@ document.addEventListener('DOMContentLoaded', () => {
             hideHintPortal();
             closeAllModals();
             closeAllSortDropdowns();
+            return;
+        }
+
+        if (activeModalEl && activeModalEl.classList.contains('is-open')) {
+            if (event.key === 'Tab') {
+                const focusables = getFocusableElements(activeModalEl);
+                if (focusables.length === 0) {
+                    event.preventDefault();
+                    return;
+                }
+
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                const current = document.activeElement;
+
+                if (event.shiftKey) {
+                    if (current === first || !activeModalEl.contains(current)) {
+                        event.preventDefault();
+                        last.focus();
+                    }
+                } else if (current === last || !activeModalEl.contains(current)) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+
             return;
         }
 
