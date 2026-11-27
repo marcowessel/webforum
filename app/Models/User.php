@@ -62,6 +62,11 @@ class User extends Authenticatable
         return ($this->role ?? UserRole::User)->isStaff();
     }
 
+    public function isAdmin(): bool
+    {
+        return ($this->role ?? UserRole::User) === UserRole::Admin;
+    }
+
     /**
      * Derive two-letter avatar initials from the member's nickname, supporting
      * CamelCase, whitespace/underscore separators, German umlauts, and single-word

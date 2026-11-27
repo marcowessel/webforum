@@ -67,6 +67,7 @@ class DemoForumSeeder extends Seeder
     private function seedSyntheticMembers(): array
     {
         $definitions = [
+            'heinrich' => ['HeinrichAdmin', 'heinrich.admin@beispiel.test', UserRole::Admin],
             'brigitte' => ['BrigitteS', 'brigitte.mod@beispiel.test', UserRole::Moderator],
             'karl' => ['BäckermeisterKarl', 'karl.baecker@beispiel.test', UserRole::User],
             'martha' => ['MarthaK', 'martha.k@beispiel.test', UserRole::User],

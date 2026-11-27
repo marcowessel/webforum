@@ -18,9 +18,20 @@
             </a>
         </div>
 
+        @php
+            $currentUser = auth()->user();
+            $canUpdateTopic = $currentUser?->can('update', $topic) ?? false;
+            $canDeleteTopic = $currentUser?->can('delete', $topic) ?? false;
+            $canPinTopic = $currentUser?->can('pin', $topic) ?? false;
+            $canLockTopic = $currentUser?->can('lock', $topic) ?? false;
+            $canUnlockTopic = $currentUser?->can('unlock', $topic) ?? false;
+            $showArchivedStaffHint = $topic->is_locked && ($currentUser?->isStaff() ?? false) && ! $canUnlockTopic;
+            $hasTopicActionMenu = $canUpdateTopic || $canDeleteTopic || $canPinTopic || $canLockTopic || $canUnlockTopic || $showArchivedStaffHint;
+        @endphp
+
         <!-- Gemeinsame Karte: Farbige Meta-Leiste (glatt ohne Deckenmuster/Naht) + Titel & Eröffnungsbeitrag -->
-        <article class="{{ $topic->is_pinned ? 'card-herzensplausch' : ($topic->is_locked ? 'card-erinnerungsalbum' : 'card-elevated') }} rounded-3xl overflow-hidden flex flex-col">
-            <div class="{{ $theme['cloth'] }} px-6 sm:px-8 py-3.5 border-b-2 border-ink/20 flex flex-wrap items-center justify-between gap-3">
+        <article class="{{ $topic->is_locked ? 'card-erinnerungsalbum' : ($topic->is_pinned ? 'card-herzensplausch' : 'card-elevated') }} rounded-3xl flex flex-col">
+            <div class="{{ $theme['cloth'] }} rounded-t-[calc(1.5rem-3px)] px-6 sm:px-8 py-3.5 border-b-2 border-ink/20 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-3">
                     @if ($topic->is_pinned)
                         <x-hint-bubble position="bottom" text="Dieser Plausch liegt uns besonders am Herzen und hat deshalb einen festen Platz ganz oben auf dem Tisch.">
@@ -39,10 +50,83 @@
                     <x-table-tag :category="$topic->category" />
                 </div>
 
-                <span id="reply-counter"
-                    class="inline-flex items-center gap-1.5 text-sm font-bold {{ $theme['stats'] }} text-parchment px-3.5 py-1 rounded-lg border border-parchment/35 shadow-2xs whitespace-nowrap">
-                    <strong class="text-amberlight font-extrabold">{{ $posts->total() }}</strong> {{ $posts->total() === 1 ? 'Wortmeldung' : 'Wortmeldungen' }}
-                </span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <span id="reply-counter"
+                        class="inline-flex items-center gap-1.5 text-sm font-bold {{ $theme['stats'] }} text-parchment px-3.5 py-1 rounded-lg border border-parchment/35 shadow-2xs whitespace-nowrap">
+                        <strong class="text-amberlight font-extrabold">{{ $posts->total() }}</strong> {{ $posts->total() === 1 ? 'Wortmeldung' : 'Wortmeldungen' }}
+                    </span>
+
+                    @if ($hasTopicActionMenu)
+                        <div class="sort-dropdown relative" id="topic-actions-dropdown">
+                            <x-hint-bubble position="bottom" text="Öffnet weitere Möglichkeiten für diese Plauschrunde (z. B. Ausbessern, Entfernen oder Begleitung am Tisch).">
+                                <button type="button" onclick="window.PlauderStuebchen.toggleSortDropdown(this)"
+                                    aria-haspopup="menu" aria-expanded="false"
+                                    aria-label="Aktionen für diese Plauschrunde öffnen"
+                                    class="sort-dropdown-btn btn-3d btn-3d-light mb-[5px] px-4 py-2 min-h-[44px] rounded-xl font-bold text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                                    <span>⚙️ Verwalten</span>
+                                    <x-icons.chevron-down class="sort-chevron w-4 h-4 text-amberwarm transition-transform duration-200" />
+                                </button>
+                            </x-hint-bubble>
+
+                            <div role="menu"
+                                class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[260px] w-max max-w-[90vw] rounded-xl border-2 border-borderwarm bg-[#F4E9D8] text-ink shadow-xl p-2 flex flex-col gap-1 z-30">
+                                @if ($canUpdateTopic)
+                                    <button type="button" role="menuitem"
+                                        onclick="window.PlauderStuebchen.openEditTopicModal('{{ route('topics.update', $topic) }}', {{ \Illuminate\Support\Js::from($topic->title) }}, {{ \Illuminate\Support\Js::from($topic->body) }})"
+                                        class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-ink hover:bg-canvas transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                        <span>✏️ Plauschrunde ausbessern</span>
+                                    </button>
+                                @endif
+
+                                @if ($canPinTopic)
+                                    <form method="POST" action="{{ route('topics.pin', $topic) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" role="menuitem" aria-pressed="{{ $topic->is_pinned ? 'true' : 'false' }}"
+                                            class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-ink hover:bg-canvas transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                            <span>{{ $topic->is_pinned ? '💛 Herzensplausch lösen' : '💛 Als Herzensplausch anheften' }}</span>
+                                        </button>
+                                    </form>
+                                @endif
+
+                                @if ($canLockTopic)
+                                    <button type="button" role="menuitem"
+                                        onclick="window.PlauderStuebchen.openModal('archive-confirm-modal')"
+                                        class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-ink hover:bg-canvas transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                        <span>📚 Ins Erinnerungsalbum legen</span>
+                                    </button>
+                                @endif
+
+                                @if ($canUnlockTopic)
+                                    <form method="POST" action="{{ route('topics.unlock', $topic) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" role="menuitem"
+                                            class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-sagedark hover:bg-sagelight transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                            <span>🔓 Aus Erinnerungsalbum holen</span>
+                                        </button>
+                                    </form>
+                                @elseif ($showArchivedStaffHint)
+                                    <x-hint-bubble position="left" class="w-full" text="Bereits abgeschlossen – nur die Stübchen-Verwaltung (Admin) kann diese Runde wieder öffnen.">
+                                        <span role="menuitem" aria-disabled="true" tabindex="0"
+                                            class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-inkmuted opacity-55 cursor-not-allowed flex items-center gap-2.5 whitespace-nowrap">
+                                            <span>📚 Im Erinnerungsalbum</span>
+                                        </span>
+                                    </x-hint-bubble>
+                                @endif
+
+                                @if ($canDeleteTopic)
+                                    <div class="border-t border-borderwarm/60 my-1"></div>
+                                    <button type="button" role="menuitem"
+                                        onclick="window.PlauderStuebchen.openDeleteModal('{{ route('topics.destroy', $topic) }}', 'diese gesamte Plauschrunde')"
+                                        class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-terracotta hover:bg-terracotta hover:text-parchment transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                        <span>🗑️ Plauschrunde entfernen</span>
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                </div>
             </div>
 
             <div class="p-6 sm:p-8 flex flex-col gap-5">
@@ -69,36 +153,11 @@
 
                 <div class="text-ink space-y-4 px-1 whitespace-pre-line">{{ $topic->body }}</div>
 
-                @php
-                    $hasTopicManageActions = auth()->check() && (auth()->user()->can('update', $topic) || auth()->user()->can('delete', $topic));
-                @endphp
-
-                <div id="opening-post-actions"
-                    class="pt-2 {{ $hasTopicManageActions ? 'flex flex-col items-stretch gap-5' : 'opening-actions-responsive' }}">
+                <div id="opening-post-actions" class="pt-2 opening-actions-responsive">
                     <x-vote-capsule :model="$topic" :route="route('topics.vote', $topic)" :user-vote="$topicUserVote" orientation="horizontal" />
 
-                    <div class="{{ $hasTopicManageActions ? 'pt-4 border-t-2 border-recessed flex flex-wrap items-center gap-x-3 gap-y-4' : 'opening-actions-buttons' }}">
-                        @can('update', $topic)
-                            <x-hint-bubble text="Hier kannst du die Überschrift oder die einleitenden Worte deiner Plauschrunde korrigieren.">
-                                <button type="button"
-                                    onclick="window.PlauderStuebchen.openEditTopicModal('{{ route('topics.update', $topic) }}', {{ \Illuminate\Support\Js::from($topic->title) }}, {{ \Illuminate\Support\Js::from($topic->body) }})"
-                                    class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
-                                    ✏️ Plauschrunde ausbessern
-                                </button>
-                            </x-hint-bubble>
-                        @endcan
-
-                        @can('delete', $topic)
-                            <x-hint-bubble text="Nimmt diese Plauschrunde nach einer Sicherheitsabfrage dauerhaft vom Tisch.">
-                                <button type="button"
-                                    onclick="window.PlauderStuebchen.openDeleteModal('{{ route('topics.destroy', $topic) }}', 'diese gesamte Plauschrunde')"
-                                    class="btn-3d btn-3d-terracotta px-4 py-2.5 rounded-xl font-bold text-sm">
-                                    🗑️ Plauschrunde entfernen
-                                </button>
-                            </x-hint-bubble>
-                        @endcan
-
-                        <x-hint-bubble class="{{ $hasTopicManageActions ? 'sm:ml-auto' : '' }}" text="Bringt dich sanft nach unten zum Schreibfeld, um deine eigenen Gedanken in diese Runde zu legen.">
+                    <div class="opening-actions-buttons">
+                        <x-hint-bubble text="Bringt dich sanft nach unten zum Schreibfeld, um deine eigenen Gedanken in diese Runde zu legen.">
                             <a href="#schreibbereich" data-smooth-scroll
                                 class="btn-3d btn-3d-amber px-5 py-2.5 rounded-xl font-bold inline-flex items-center gap-2 text-sm no-underline">
                                 <span>✍️ Eigene Wortmeldung dazuschreiben</span>
@@ -175,36 +234,55 @@
                                 </div>
                             </div>
 
-                            <span class="text-sm font-bold text-ink bg-parchment px-3.5 py-1.5 rounded-xl border-2 border-borderwarm">
-                                {{ $replyNumber }}. Wortmeldung · {{ $post->created_at->format('d.m.Y, H:i') }} Uhr
-                            </span>
+                            @php
+                                $canUpdatePost = $currentUser?->can('update', $post) ?? false;
+                                $canDeletePost = $currentUser?->can('delete', $post) ?? false;
+                            @endphp
+
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="text-sm font-bold text-ink bg-parchment px-3.5 py-1.5 rounded-xl border-2 border-borderwarm">
+                                    {{ $replyNumber }}. Wortmeldung · {{ $post->created_at->format('d.m.Y, H:i') }} Uhr
+                                </span>
+
+                                @if ($canUpdatePost || $canDeletePost)
+                                    <div class="sort-dropdown relative">
+                                        <x-hint-bubble position="bottom" text="Öffnet Möglichkeiten zum Ausbessern oder Entfernen dieser Wortmeldung.">
+                                            <button type="button" onclick="window.PlauderStuebchen.toggleSortDropdown(this)"
+                                                aria-haspopup="menu" aria-expanded="false"
+                                                aria-label="Aktionen für die {{ $replyNumber }}. Wortmeldung öffnen"
+                                                class="sort-dropdown-btn btn-3d btn-3d-light mb-[5px] px-4 py-2 min-h-[44px] rounded-xl font-bold text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                                                <span>⚙️ Verwalten</span>
+                                                <x-icons.chevron-down class="sort-chevron w-4 h-4 text-amberwarm transition-transform duration-200" />
+                                            </button>
+                                        </x-hint-bubble>
+
+                                        <div role="menu"
+                                            class="sort-dropdown-menu hidden absolute right-0 mt-2 min-w-[250px] w-max max-w-[90vw] rounded-xl border-2 border-borderwarm bg-[#F4E9D8] text-ink shadow-xl p-2 flex flex-col gap-1 z-30">
+                                            @if ($canUpdatePost)
+                                                <button type="button" role="menuitem"
+                                                    onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }}, {{ $post->id }})"
+                                                    class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-ink hover:bg-canvas transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                                    <span>✏️ Geschriebenes ausbessern</span>
+                                                </button>
+                                            @endif
+
+                                            @if ($canDeletePost)
+                                                @if ($canUpdatePost)
+                                                    <div class="border-t border-borderwarm/60 my-1"></div>
+                                                @endif
+                                                <button type="button" role="menuitem"
+                                                    onclick="window.PlauderStuebchen.openDeleteModal('{{ route('posts.destroy', $post) }}', 'diese Wortmeldung')"
+                                                    class="w-full text-left px-3.5 py-2.5 rounded-lg font-bold text-sm text-terracotta hover:bg-terracotta hover:text-parchment transition-colors flex items-center gap-2.5 whitespace-nowrap cursor-pointer">
+                                                    <span>🗑️ Wortmeldung entfernen</span>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
                         </div>
 
                         <div class="text-ink px-1 whitespace-pre-line">{{ $post->body }}</div>
-
-                        @if (auth()->check() && (auth()->user()->can('update', $post) || auth()->user()->can('delete', $post)))
-                            <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
-                                @can('update', $post)
-                                    <x-hint-bubble text="Hier kannst du Tippfehler korrigieren oder deine Wortmeldung noch einmal ergänzen.">
-                                        <button type="button"
-                                            onclick="window.PlauderStuebchen.openEditModal('{{ route('posts.update', $post) }}', {{ \Illuminate\Support\Js::from($post->body) }}, {{ $post->id }})"
-                                            class="btn-3d btn-3d-light px-4 py-2.5 rounded-xl font-bold text-sm">
-                                            ✏️ Geschriebenes ausbessern
-                                        </button>
-                                    </x-hint-bubble>
-                                @endcan
-
-                                @can('delete', $post)
-                                    <x-hint-bubble text="Entfernt diese Wortmeldung nach einer Sicherheitsabfrage dauerhaft aus der Plauschrunde.">
-                                        <button type="button"
-                                            onclick="window.PlauderStuebchen.openDeleteModal('{{ route('posts.destroy', $post) }}', 'diese Wortmeldung')"
-                                            class="btn-3d btn-3d-terracotta px-4 py-2.5 rounded-xl font-bold text-sm">
-                                            🗑️ Wieder vom Tisch nehmen
-                                        </button>
-                                    </x-hint-bubble>
-                                @endcan
-                            </div>
-                        @endif
                     </article>
                 </div>
             @empty
@@ -403,5 +481,39 @@
                 </form>
             </div>
         </div>
+
+        <!-- MODAL 7: SICHERHEITSBESTÄTIGUNG VOR DEM ARCHIVIEREN (NUR BEGLEITUNG) -->
+        @can('lock', $topic)
+            <div id="archive-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="archive-modal-title" class="modal-backdrop">
+                <div class="modal-panel bg-parchment border-4 border-amberwarm rounded-3xl max-w-2xl w-full p-6 sm:p-8 flex flex-col gap-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amberlight text-amberdark flex items-center justify-center border-2 border-amberwarm shrink-0">
+                            <x-icons.book-open class="w-8 h-8" />
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amberdark block">Kurze Sicherheitsfrage</span>
+                            <h2 id="archive-modal-title" class="text-2xl font-bold text-ink mt-1">
+                                Plauschrunde ins Erinnerungsalbum legen?
+                            </h2>
+                        </div>
+                    </div>
+
+                    <p class="text-ink box-recessed p-4 rounded-2xl font-bold">
+                        Danach ist diese Runde abgeschlossen: Mitglieder können alle Wortmeldungen weiter in Ruhe lesen, aber keine neuen Antworten mehr schreiben. Nur die Stübchen-Verwaltung (Admin) kann die Runde später wieder öffnen.
+                    </p>
+
+                    <form method="POST" action="{{ route('topics.lock', $topic) }}" class="flex flex-wrap justify-end gap-3">
+                        @csrf
+                        @method('PATCH')
+                        <button type="button" onclick="window.PlauderStuebchen.closeAllModals()" class="btn-3d btn-3d-light px-5 py-3.5 rounded-2xl font-bold">
+                            ↩️ Nein, noch offen lassen
+                        </button>
+                        <button type="submit" class="btn-3d btn-3d-amber px-6 py-3.5 rounded-2xl font-bold">
+                            📚 Ja, ins Erinnerungsalbum legen
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endcan
     @endauth
 </x-layouts.app>

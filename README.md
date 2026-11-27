@@ -5,9 +5,9 @@ Ein ruhiges, barrierearmes Webforum auf Basis von **Laravel 13**, **Tailwind CSS
 ## Kernfunktionen (MVP)
 
 - **12 Plaudertische & Bereiche:** Übersichtliche Kategorien mit *Aktuellen Pläuschen*, angehefteten *Herzenspläuschen* und archivierten Themen im *Erinnerungsalbum* sowie globaler Stichwortsuche (`/suche`).
-- **Ein-Schritt-Anmeldung & Rollen:** Registrierung, Anmeldung und Abmeldung sowie rollenbasierte Berechtigungen (`User`, `Moderator`, `Admin` via `UserRole` und Laravel Policies).
-- **Plauschrunden, Wortmeldungen & Wertschätzung:** Erstellen und Löschen von Themen, Erstellen/Bearbeiten/Löschen von Antworten sowie Kaffeetassen-Wertschätzung (`☕` / `🪑`) über dedizierte Vote-Tabellen und transaktionale Actions.
-- **Barrierefreiheit & Datenschutz:** Große, stufenweise skalierbare Schrift (`Atkinson Hyperlegible` & `Lora` lokal über Fontsource eingebunden, ohne externe Font-CDNs), hohe Kontraste, Tastaturkürzel, sanftes In-Page-Scrolling und DSGVO-konforme Anonymisierung gelöschter Konten (`nullOnDelete()`).
+- **Ein-Schritt-Anmeldung & Rollen:** E-Mail-freie Registrierung mit Rufnamen- & Diceware-Passwort-Generator, Anmeldung/Abmeldung sowie 3-stufige rollenbasierte Berechtigungen (`User`, `Moderator`, `Admin` via `UserRole` und Laravel Policies inkl. Herzensplausch-Anheftung und Erinnerungsalbum-Archivierung mit Admin-Entsperrung).
+- **Plauschrunden, Wortmeldungen & Wertschätzung:** Vollständiges CRUD für Themen und Antworten sowie Kaffeetassen-Wertschätzung (`☕` / `🪑`) über dedizierte Vote-Tabellen (`topic_votes`, `post_votes`) und transaktionale Actions.
+- **Barrierefreiheit & Datenschutz:** Große, stufenweise skalierbare Schrift (`Atkinson Hyperlegible` & `Lora` lokal über Fontsource eingebunden, ohne externe Font-CDNs), hohe Kontraste (WCAG AA durchgängig / AAA für Fließtexte), Tastaturkürzel, sanftes In-Page-Scrolling, eigene Fehlerseiten und DSGVO-konforme Anonymisierung gelöschter Konten (`nullOnDelete()`).
 
 ## Tech-Stack
 

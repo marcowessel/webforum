@@ -196,3 +196,35 @@ it('renders new topic validation errors inside the new topic modal', function ()
         ->assertSee('Dein Beitrag sollte mindestens 10 Zeichen lang sein.')
         ->assertSee('data-open-on-load="true"', false);
 });
+
+it('allows an author to delete their own open topic and redirects to its table', function (): void {
+    $user = User::factory()->create();
+    $category = Category::factory()->create();
+    $topic = Topic::factory()->create([
+        'category_id' => $category->id,
+        'user_id' => $user->id,
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('topics.destroy', $topic))
+        ->assertRedirect(route('tables.show', $category));
+
+    expect(Topic::query()->find($topic->id))->toBeNull();
+});
+
+it('allows an authenticated member to create a topic via the global modal route', function (): void {
+    $user = User::factory()->create();
+    $category = Category::factory()->create();
+
+    $response = $this->actingAs($user)->post(route('topics.store.global'), [
+        'category_id' => $category->id,
+        'title' => 'Global gestarteter Plausch',
+        'body' => 'Einleitungstext über das globale Modal auf der Startseite.',
+    ]);
+
+    $topic = Topic::query()->where('title', 'Global gestarteter Plausch')->firstOrFail();
+
+    $response->assertRedirect(route('topics.show', $topic));
+    expect($topic->category_id)->toBe($category->id)
+        ->and($topic->user_id)->toBe($user->id);
+});

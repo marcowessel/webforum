@@ -49,6 +49,27 @@ it('separates pinned, active, and archived topics across table sections', functi
         ->assertSee($archived->title);
 });
 
+it('displays an archived Herzensplausch in both herzen and album sections with both badges', function (): void {
+    $category = Category::factory()->create(['slug' => 'erinnerungs-tisch']);
+
+    $pinnedArchived = Topic::factory()->pinned()->locked()->create([
+        'category_id' => $category->id,
+        'title' => 'Archivierter Herzensplausch',
+    ]);
+
+    $this->get(route('tables.show', ['category' => $category, 'bereich' => 'herzen']))
+        ->assertSuccessful()
+        ->assertSee($pinnedArchived->title)
+        ->assertSee('💛 Herzensplausch')
+        ->assertSee('📚 Im Erinnerungsalbum');
+
+    $this->get(route('tables.show', ['category' => $category, 'bereich' => 'album']))
+        ->assertSuccessful()
+        ->assertSee($pinnedArchived->title)
+        ->assertSee('💛 Herzensplausch')
+        ->assertSee('📚 Im Erinnerungsalbum');
+});
+
 it('renders anonymized author name when user_id is null (DSGVO nullOnDelete)', function (): void {
     $topic = Topic::factory()->create(['user_id' => null]);
     Post::factory()->create(['topic_id' => $topic->id, 'user_id' => null]);

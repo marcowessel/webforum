@@ -52,3 +52,23 @@ it('toggles appreciation votes on opening topic posts accurately', function (): 
 
     expect($topic->fresh()->score)->toBe(10);
 });
+
+it('rejects invalid vote values and redirects guests attempting to vote', function (): void {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create(['score' => 5]);
+    $post = Post::factory()->create(['topic_id' => $topic->id, 'score' => 2, 'helpful_count' => 2]);
+
+    $this->post(route('topics.vote', $topic), ['value' => 1])->assertRedirect();
+    $this->post(route('posts.vote', $post), ['value' => 1])->assertRedirect();
+
+    $this->actingAs($user)
+        ->post(route('topics.vote', $topic), ['value' => 5])
+        ->assertSessionHasErrors('value');
+
+    $this->actingAs($user)
+        ->post(route('posts.vote', $post), ['value' => 0])
+        ->assertSessionHasErrors('value');
+
+    expect($topic->fresh()->score)->toBe(5)
+        ->and($post->fresh()->score)->toBe(2);
+});

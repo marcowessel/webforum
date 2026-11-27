@@ -41,4 +41,19 @@ class TopicPolicy
 
         return $topic->user_id === $user->id && ! $topic->is_locked;
     }
+
+    public function pin(User $user, Topic $topic): bool
+    {
+        return $user->isStaff();
+    }
+
+    public function lock(User $user, Topic $topic): bool
+    {
+        return $user->isStaff() && ! $topic->is_locked;
+    }
+
+    public function unlock(User $user, Topic $topic): bool
+    {
+        return $user->isAdmin() && $topic->is_locked;
+    }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostVoteController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TopicController;
+use App\Http\Controllers\TopicModerationController;
 use App\Http\Controllers\TopicVoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,9 @@ Route::middleware('auth')->group(function (): void {
         ->name('topics.store');
     Route::patch('/plausch/{topic}', [TopicController::class, 'update'])->name('topics.update');
     Route::delete('/plausch/{topic}', [TopicController::class, 'destroy'])->name('topics.destroy');
+    Route::patch('/plausch/{topic}/herzensplausch', [TopicModerationController::class, 'togglePin'])->name('topics.pin');
+    Route::patch('/plausch/{topic}/archivieren', [TopicModerationController::class, 'lock'])->name('topics.lock');
+    Route::patch('/plausch/{topic}/oeffnen', [TopicModerationController::class, 'unlock'])->name('topics.unlock');
     Route::post('/plausch/{topic}/wertschatzen', TopicVoteController::class)->name('topics.vote');
 
     Route::post('/plausch/{topic}/wortmeldung', [PostController::class, 'store'])

@@ -127,6 +127,7 @@ function smoothScrollToElement(el, options = {}) {
 
 function openModal(id) {
     suppressTooltipsBriefly();
+    closeAllSortDropdowns();
     const modal = document.getElementById(id);
     if (!modal) {
         return;

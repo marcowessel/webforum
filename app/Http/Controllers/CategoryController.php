@@ -20,12 +20,11 @@ class CategoryController extends Controller
 
         $category->loadCount(['topics', 'posts']);
 
-        // `is_locked` takes precedence over `is_pinned` so archived threads move solely into
-        // the "Erinnerungsalbum" instead of appearing twice; distinct page params keep
+        // `is_pinned` (highlight) and `is_locked` (read-only archive) are orthogonal so an
+        // archived "Herzensplausch" appears in both sections; distinct page params keep
         // pagination state independent across all three table sections.
         $pinnedTopics = $category->topics()
             ->where('is_pinned', true)
-            ->where('is_locked', false)
             ->with('user')
             ->withCount('posts')
             ->orderedByFilter($sort)

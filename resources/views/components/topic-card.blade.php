@@ -20,7 +20,9 @@
                     💛 Herzensplausch
                 </span>
             </x-hint-bubble>
-        @elseif ($topic->is_locked)
+        @endif
+
+        @if ($topic->is_locked)
             <x-hint-bubble text="„Im Erinnerungsalbum“ bedeutet: Dieser Plausch ist abgeschlossen. Du kannst alle Beiträge in Ruhe nachlesen, aber keine neuen Antworten mehr anfügen.">
                 <span tabindex="0"
                     class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-parchment text-ink font-bold text-sm border-2 border-stone-700 cursor-help">

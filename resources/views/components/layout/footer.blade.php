@@ -3,7 +3,7 @@
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-inkmuted">
         <div>
             <strong class="text-ink text-base block">Das PlauderStübchen · Unser herzlicher Treffpunkt im Netz</strong>
-            <span>Ruhig, übersichtlich und barrierearm gestaltet (WCAG AAA) · Ohne Eile, ohne Fachchinesisch.</span>
+            <span>Ruhig, übersichtlich und barrierearm gestaltet (WCAG AA / AAA-Fließtext) · Ohne Eile, ohne Fachchinesisch.</span>
         </div>
         <div class="flex flex-wrap items-center gap-5">
             <button type="button" onclick="window.PlauderStuebchen.openModal('font-modal')"

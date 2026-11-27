@@ -974,7 +974,7 @@
 
     .card-erinnerungsalbum {
         border: 3px solid var(--color-borderdark);
-        background-color: #EFE4D4;
+        background-color: var(--color-parchment);
         box-shadow: 0 6px 14px -4px rgba(42, 28, 14, 0.14);
     }
 
