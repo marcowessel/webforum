@@ -14,5 +14,5 @@ Weise den Nutzer aktiv und knapp darauf hin, wenn ein guter Zeitpunkt für einen
 
 ## Format des Hinweises
 - Kurz am Ende der Antwort erwähnen, **warum** jetzt ein guter Zeitpunkt ist.
-- **Immer** einen konkreten, knappen Commit-Message-Vorschlag mitliefern (z. B. im Stil `feat: ...`, `fix: ...`, `docs: ...`, `refactor: ...`).
+- **Immer** einen konkreten, knappen Commit-Message-Vorschlag mitliefern (z. B. im Stil `feat: ...`, `fix: ...`, `docs: ...`, `ref: ...`; für Refactorings **immer** `ref:` statt `refactor:` verwenden) – jede Commit-Message in einem **eigenen `text`-Code-Block**, damit sie per 1-Klick kopiert werden kann.
 - Wenn ein Commit mehrere logische Teile/Typen umfasst, diese **immer mit Semikolon (`; `)** trennen (z. B. `feat: message1; fix: message2`), damit Kommas innerhalb einzelner Beschreibungen frei genutzt werden können.
