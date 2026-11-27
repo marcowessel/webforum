@@ -273,7 +273,7 @@
         transform: none;
     }
 
-    .btn-3d:disabled>span {
+    .btn-3d:disabled > span {
         opacity: 0.72;
     }
 
@@ -539,7 +539,7 @@
         color: var(--color-terracottadark);
     }
 
-    #opening-post-actions>.vote-horizontal-capsule {
+    #opening-post-actions > .vote-horizontal-capsule {
         align-self: flex-start;
     }
 
@@ -894,7 +894,7 @@
         transform: translateY(calc(-50% + var(--hint-shift-y))) translateX(0);
     }
 
-    html.js-hint-portal .hint-wrapper>.hint-bubble {
+    html.js-hint-portal .hint-wrapper > .hint-bubble {
         display: none !important;
     }
 
