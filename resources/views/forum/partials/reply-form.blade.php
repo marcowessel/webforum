@@ -64,8 +64,9 @@
                     Möchtest du deine Gedanken mit an diesen Tisch legen? Melde dich einfach in 1 Schritt an.
                 </p>
                 <button type="button" onclick="window.PlauderStuebchen.openModal('auth-modal')"
-                    class="btn-3d btn-3d-sage px-5 py-3 rounded-2xl font-bold">
-                    🚪 Ins Stübchen eintreten
+                    class="btn-3d btn-3d-sage px-5 py-3 min-h-[54px] rounded-2xl font-bold inline-flex items-center gap-2.5">
+                    <x-icons.door-enter class="w-6 h-6" />
+                    <span>Ins Stübchen eintreten</span>
                 </button>
             </div>
         @endif
