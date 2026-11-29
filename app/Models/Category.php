@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\CategoryColor;
+use App\Enums\CategoryIcon;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,6 +24,25 @@ class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'color' => CategoryColor::class,
+            'icon' => CategoryIcon::class,
+        ];
+    }
+
+    /**
+     * Resolve the table's Tailwind theme classes from its color token, defaulting to amber.
+     *
+     * @return array{cloth: string, stats: string, iconBox: string}
+     */
+    public function theme(): array
+    {
+        return ($this->color ?? CategoryColor::Amber)->theme();
+    }
 
     /**
      * Bind routes by slug so table URLs stay readable and avoid exposing sequential IDs.

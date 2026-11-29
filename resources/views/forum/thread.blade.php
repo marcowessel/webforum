@@ -1,6 +1,6 @@
 <x-layouts.app title="{{ $topic->title }} – Das PlauderStübchen">
     @php
-        $theme = \App\Support\TableTheme::forColor($topic->category->color);
+        $theme = $topic->category->theme();
     @endphp
 
     <section id="view-thread" class="flex flex-col gap-8" aria-labelledby="heading-thread">

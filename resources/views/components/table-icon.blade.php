@@ -1,7 +1,13 @@
-@props(['icon' => 'coffee', 'size' => 'w-9 h-9'])
+@props(['icon' => \App\Enums\CategoryIcon::Coffee, 'size' => 'w-9 h-9'])
+
+@php
+    $resolvedIcon = $icon instanceof \App\Enums\CategoryIcon
+        ? $icon
+        : (\App\Enums\CategoryIcon::tryFrom((string) $icon) ?? \App\Enums\CategoryIcon::Coffee);
+@endphp
 
 <svg {{ $attributes->merge(['class' => $size, 'viewBox' => '0 0 48 48', 'fill' => 'none', 'stroke' => 'currentColor', 'stroke-width' => '2.5', 'stroke-linecap' => 'round', 'stroke-linejoin' => 'round', 'aria-hidden' => 'true']) }}>
-    @switch($icon)
+    @switch($resolvedIcon->value)
         @case('chest')
             <path d="M8 21h32v16a3 3 0 01-3 3H11a3 3 0 01-3-3V21z" fill="currentColor" fill-opacity="0.18" />
             <path d="M6 21l4-9h28l4 9H6z" fill="currentColor" fill-opacity="0.1" />

@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CategoryColor;
+use App\Enums\CategoryIcon;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
 
@@ -18,8 +20,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Plauderecke & Alltagspläuschchen',
                 'slug' => 'plauderecke-alltagsplaeuschchen',
                 'tag' => 'Gemütlicher Empfang',
-                'color' => 'amber',
-                'icon' => 'coffee',
+                'color' => CategoryColor::Amber,
+                'icon' => CategoryIcon::Coffee,
                 'description' => 'Wie war dein Tag? Worüber hast du dich heute gefreut? Unser offener Tisch für herzliche Grüße und kleine Erzählungen zwischendurch.',
             ],
             [
@@ -27,8 +29,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Schatzkästchen der Erinnerungen',
                 'slug' => 'schatzkaestchen-der-erinnerungen',
                 'tag' => 'Damals & Heute',
-                'color' => 'terracotta',
-                'icon' => 'chest',
+                'color' => CategoryColor::Terracotta,
+                'icon' => CategoryIcon::Chest,
                 'description' => 'Geschichten aus der Kindheit und Jugend, alte Berufe, das erste eigene Radio, Schulwege und unvergessene Erlebnisse von früher.',
             ],
             [
@@ -36,8 +38,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Häuschen, Gärtchen & Werkbank',
                 'slug' => 'haeuschen-gaertchen-werkbank',
                 'tag' => 'Natur & Handwerk',
-                'color' => 'sage',
-                'icon' => 'garden',
+                'color' => CategoryColor::Sage,
+                'icon' => CategoryIcon::Garden,
                 'description' => 'Blumenpflege auf dem Balkon, Gemüsebeet, Obstbaumschnitt, Nistkästen bauen und praktische Tipps rund um Haus und Hof.',
             ],
             [
@@ -45,8 +47,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Rezeptbüchlein & Küchenduft',
                 'slug' => 'rezeptbuechlein-kuechenduft',
                 'tag' => 'Kochen & Backen',
-                'color' => 'amber',
-                'icon' => 'pot',
+                'color' => CategoryColor::Amber,
+                'icon' => CategoryIcon::Pot,
                 'description' => 'Omas beste Sonntagskuchen, klassische Hausmannskost, Einkochen wie früher, Marmeladen und gute Gerichte für jeden Tag.',
             ],
             [
@@ -54,8 +56,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Nachbarschaftsrat & Kleine Hilfestunde',
                 'slug' => 'nachbarschaftsrat-hilfestunde',
                 'tag' => 'Rat & Tat',
-                'color' => 'navy',
-                'icon' => 'lamp',
+                'color' => CategoryColor::Navy,
+                'icon' => CategoryIcon::Lamp,
                 'description' => 'Geduldige Hilfe von Mensch zu Mensch: Fragen zu Handy, Tablet, Fernseher, Formularen oder Haushalt ganz ohne Fachchinesisch.',
             ],
             [
@@ -63,8 +65,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Lesesessel & Rätselstündchen',
                 'slug' => 'lesesessel-raetselstuendchen',
                 'tag' => 'Bücher & Denksport',
-                'color' => 'plum',
-                'icon' => 'book',
+                'color' => CategoryColor::Plum,
+                'icon' => CategoryIcon::Book,
                 'description' => 'Gute Bücher, schöne Gedichte, spannende Hörspiele sowie gemeinsame Wortspiele, Sprichwörter-Raten und knifflige Kopfnüsse.',
             ],
             [
@@ -72,8 +74,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Melodien für die Seele & Musiktruhe',
                 'slug' => 'melodien-musiktruhe',
                 'tag' => 'Musik & Kultur',
-                'color' => 'terracotta',
-                'icon' => 'radio',
+                'color' => CategoryColor::Terracotta,
+                'icon' => CategoryIcon::Radio,
                 'description' => 'Lieblingslieder aus alten Zeiten, Klassik, Volksmusik, Chorgesang, Schallplatten-Schätze und schöne Radio- oder Fernsehabende.',
             ],
             [
@@ -81,8 +83,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Tierische Weggefährten (Pfötchen & Gefieder)',
                 'slug' => 'tierische-weggefaehrten',
                 'tag' => 'Tierfreunde',
-                'color' => 'sage',
-                'icon' => 'paw',
+                'color' => CategoryColor::Sage,
+                'icon' => CategoryIcon::Paw,
                 'description' => 'Freude an Hund, Katze und Wellensittich sowie das Beobachten von Rotkehlchen, Meisen, Eichhörnchen und Igeln am Futterhäuschen.',
             ],
             [
@@ -90,8 +92,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Spazierwege, Natur & Schöne Fleckchen',
                 'slug' => 'spazierwege-natur',
                 'tag' => 'Ausflüge & Natur',
-                'color' => 'teal',
-                'icon' => 'bench',
+                'color' => CategoryColor::Teal,
+                'icon' => CategoryIcon::Bench,
                 'description' => 'Schöne Ausflugsziele mit Ruhebänken, barrierearme Spazierwege, Kurparks, botanische Gärten und Reiseerinnerungen aus Nah und Fern.',
             ],
             [
@@ -99,8 +101,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Wohlbefinden & Alte Hausmittelchen',
                 'slug' => 'wohlbefinden-hausmittelchen',
                 'tag' => 'Körper & Seele',
-                'color' => 'sage',
-                'icon' => 'teapot',
+                'color' => CategoryColor::Sage,
+                'icon' => CategoryIcon::Teapot,
                 'description' => 'Was gut tut: Kräutertees aus dem Garten, Omas bewährte Hausmittel, sanfte Bewegung im Alltag und erholsamer Schlaf.',
             ],
             [
@@ -108,8 +110,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Handarbeit, Bastelstube & Sammlerglück',
                 'slug' => 'handarbeit-bastelstube',
                 'tag' => 'Herz & Hand',
-                'color' => 'plum',
-                'icon' => 'yarn',
+                'color' => CategoryColor::Plum,
+                'icon' => CategoryIcon::Yarn,
                 'description' => 'Stricken, Häkeln, Nähen, Holzschnitzen, Aquarellmalen, Modelleisenbahn, Briefmarken oder Postkarten alles Selbstgemachte.',
             ],
             [
@@ -117,8 +119,8 @@ class CategorySeeder extends Seeder
                 'name' => 'Weltgeschehen & Politik am Runden Tisch',
                 'slug' => 'weltgeschehen-politik',
                 'tag' => 'Sachlicher Dialog',
-                'color' => 'navy',
-                'icon' => 'dialogue',
+                'color' => CategoryColor::Navy,
+                'icon' => CategoryIcon::Dialogue,
                 'description' => 'Respektvoller, ruhiger Austausch über aktuelle Nachrichten, Gesellschaft, Renten- und Kommunalthemen auf Augenhöhe wie unter guten Nachbarn.',
             ],
         ];

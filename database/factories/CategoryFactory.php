@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\CategoryColor;
+use App\Enums\CategoryIcon;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -24,8 +26,8 @@ class CategoryFactory extends Factory
             'name' => ucfirst($name),
             'slug' => Str::slug($name),
             'tag' => 'Gemütlicher Tisch',
-            'color' => fake()->randomElement(['amber', 'sage', 'terracotta', 'navy', 'plum', 'teal']),
-            'icon' => 'coffee',
+            'color' => fake()->randomElement(CategoryColor::cases()),
+            'icon' => CategoryIcon::Coffee,
             'description' => fake()->sentence(12),
             'sort_order' => fake()->numberBetween(1, 20),
         ];

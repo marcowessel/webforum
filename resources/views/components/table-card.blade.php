@@ -1,7 +1,7 @@
 @props(['category'])
 
 @php
-    $theme = \App\Support\TableTheme::forColor($category->color);
+    $theme = $category->theme();
 @endphp
 
 <article role="listitem" class="plaudertisch-card flex flex-col">
